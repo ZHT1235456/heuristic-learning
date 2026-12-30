@@ -1,0 +1,10 @@
+{
+  "identifier": "desktop-window",
+  "description": "Only the main window can inspect and change its fullscreen state or close itself.",
+  "windows": ["main"],
+  "permissions": [
+    "core:window:allow-is-fullscreen",
+    "core:window:allow-set-fullscreen",
+    "core:window:allow-close"
+  ]
+}

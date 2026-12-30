@@ -1,0 +1,87 @@
+import { clamp } from '../controller.ts'
+
+// Deterministic low-discrepancy probes at several scales. The zero vector
+// (the unmodified reference) is always tested first.
+function coordinate(index: number, base: number) {
+  let x = 0, weight = 1
+  for (let i = index; i > 0; i = Math.floor(i / base)) {
+    weight /= base
+    x += weight * (i % base)
+  }
+  return 2 * x - 1
+}
+
+const PRIMES = [2, 3, 5, 7, 11, 13, 17, 19]
+
+export function launchProbe(i: number) {
+  const scale = i ? [.066, .2, .5, .012, .067, .2, .08, .5][(i - 1) % 8] : 0
+  return PRIMES.slice(1).map((base, j) => j === 3 ? 0 : scale * coordinate(i, base))
+}
+
+export function refinePush(center: number[], i: number) {
+  const scales = i < 96 ? [.04, .14, .3, .6, .04, .1, .5, 1.3] : [.009, .03, .12, .2, .02, .09, .25, .6]
+  return center.map((v, j) => j === 3 ? 0 :
+    clamp(v + scales[i % 8] * coordinate(i + 1, PRIMES[j + 1]), -3, 3))
+}
+
+export function impactProbe(i: number) {
+  const scale = i ? [.55, .25, 1, 1.85][i % 4] : 0
+  return [.92, .91, 1.22, 1.62, 1.24, 1.3, 1.4, 1.1].map((weight, j) =>
+    weight * scale * coordinate(i, PRIMES[j]))
+}
+
+function dot(x: number[], y: number[]) {
+  let product = 0
+  for (let i = 0; i < x.length; i++) product += x[i] * y[i]
+  return product
+}
+
+// The diagonal damping makes JᵀJ + λI positive definite. Solve the resulting
+// 14 by 14 linear system by elimination and back substitution.
+function solve(a: number[][], b: number[]) {
+  for (let i = 0; i < b.length; i++) {
+    for (let j = i + 1; j < b.length; j++) {
+      const f = a[j][i] / a[i][i]
+      for (let k = i + 1; k < b.length; k++) a[j][k] -= f * a[i][k]
+      b[j] -= f * b[i]
+    }
+  }
+  for (let i = b.length - 1; i >= 0; i--) {
+    for (let j = i + 1; j < b.length; j++) b[i] -= a[i][j] * b[j]
+    b[i] /= a[i][i]
+  }
+  return b
+}
+
+const SCALE = [1, 1, 1, 1, 2, 2, 2, 1.4, 1.4, 1.4, 1.4, 2.1, 2.1, 2.1]
+
+/** Two damped least-squares updates to aim the soles at the ground.
+ * The columns of the Jacobian come from actual perturbed torque rollouts. */
+export function aim(residual: (offset: number[]) => number[] | undefined) {
+  const step = .21, lambda = .16
+  let x = SCALE.map(() => 0)
+  let guard = false
+  for (let pass = 0; pass < 2; pass++) {
+    let e = residual(x)
+    if (!e && pass === 0) {
+      // An earlier opening can carry the waist to its flexion stop. Back
+      // off the first waist target before trying to linearize the motion.
+      guard = true
+      x[10] = .55
+      e = residual(x)
+    }
+    if (!e || dot(e, e) < 1.96) break
+    const columns = SCALE.map((weight, j) => {
+      const probe = x.slice()
+      probe[j] += step * weight
+      const next = residual(probe) ?? e
+      return next.map((v, i) => (v - e[i]) / step)
+    })
+    const matrix = columns.map((u, i) => columns.map((v, j) => dot(u, v) + (i === j ? lambda : 0)))
+    const rhs = columns.map((c, j) => -dot(c, e) - lambda * x[j] / SCALE[j])
+    const change = solve(matrix, rhs)
+    x = x.map((v, j) => SCALE[j] * clamp(v / SCALE[j] + clamp(change[j], -3, 3), -5, 5))
+    if (guard) x[10] = Math.max(.48, x[10])
+  }
+  return x
+}

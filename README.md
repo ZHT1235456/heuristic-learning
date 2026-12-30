@@ -1,0 +1,153 @@
+# Heuristic Learning · 基于启发式学习的人形机器人空翻模拟
+
+<p align="center">
+  <strong>宇树 G1（29 自由度）无神经网络后空翻动力学仿真平台 · 360° / 720° / 1080°</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/ZHT1235456/heuristic-learning/releases"><strong>下载 Windows 桌面版 (Releases)</strong></a> ·
+  <a href="docs/基于启发式学习的人形机器人空翻模拟.pdf"><strong>中文技术文档 (PDF)</strong></a> ·
+  <a href="reports/preview.mp4"><strong>动作演示视频 (MP4)</strong></a> ·
+  <a href="reports/README.md"><strong>完整物理验证报告</strong></a>
+</p>
+
+<p align="center">
+  <img src="docs/images/ui_overview.png" alt="Heuristic Learning 主交互界面" width="92%" />
+</p>
+
+---
+
+## 1. 项目概述与技术背景
+
+**Heuristic Learning** 是一套面向宇树科技 **Unitree G1（29 自由度）** 人形机器人的高动态后空翻离线物理仿真系统。项目以 **MuJoCo 4.2.0 WebAssembly** 作为独立 Web Worker 刚体动力学求解器（1 kHz / RK4 积分），以 **Three.js 0.188** 提供高精度三维渲染，并基于 **Vite 8** 与 **Tauri 2** 封装为原生 Windows x64 桌面应用。全部刚体模型、物理引擎、渲染材质与字体均随软件本地打包，运行全程无需联网。
+
+本项目的核心控制思想源自 OpenAI 研究员 **翁家翌（Jiayi Weng）** 提出的 **启发式学习（Heuristic Learning, HL）** 范式（*Beating Neural Nets with Code*）。与传统依赖大规模 GPU 集群、复杂奖励工程及黑盒神经网络权重的深度强化学习（Deep RL）路线不同，本项目**全程不训练、不使用任何神经网络**：所有控制策略均以显式、可读、确定性的程序代码实现，直接融合经典刚体力学先验（比角动量守恒、抛体运动学）、多阶段有限状态机、孤立物理状态前向试算（Rollout）以及阻尼最小二乘（DLS）局部适配。控制器在仿真期间仅向宇树 G1 的 29 个关节执行器输出限幅力矩，骨盆的自由浮动平动、腾空时间与多周翻转完全由牛顿-欧拉动力学与地面接触约束自然涌现。
+
+---
+
+## 2. 多类型空翻全过程可视化
+
+### 2.1 单周后空翻（360°）
+
+单周动作延续原版运动学口径，膝关节限幅 $\pm 120\,\text{N}\cdot\text{m}$。在标准平台上纯腾空 $629\,\text{ms}$，质心最高点 $1.157\,\text{m}$，越过顶点后由孤立状态前向预测器在第 $409\,\text{ms}$ 精准触发展体，全过程躯干净转角 $359.36^\circ$。
+
+| 1. 蓄力与爆发蹬伸 | 2. 空中倒立团身 | 3. 前向预测展体对准 | 4. 双足缓冲与站稳 |
+| :---: | :---: | :---: | :---: |
+| ![360° 起跳](docs/images/flip360_1_load.png) | ![360° 空中倒立](docs/images/flip360_2_tuck.png) | ![360° 展体](docs/images/flip360_3_open.png) | ![360° 落地恢复](docs/images/flip360_4_land.png) |
+
+### 2.2 双周后空翻（720°）
+
+双周动作采用单次蹬地、单次连续飞行方案，膝关节采用宇树模型 $\pm 139\,\text{N}\cdot\text{m}$ 限幅。在标准平台上纯腾空 $822\,\text{ms}$，质心峰值高度 $1.545\,\text{m}$，离地第 $473\,\text{ms}$ 与 $818\,\text{ms}$ 依次完成两周，末圈足底净空 $13.80\,\text{mm}$，骨盆 / 躯干纯空中净转角达 $721.43^\circ / 722.71^\circ$，着地零回弹。
+
+| 1. 高能蹬伸离地 | 2. 第一周倒立翻转 | 3. 第二周紧致团身 | 4. 无回弹缓冲站稳 |
+| :---: | :---: | :---: | :---: |
+| ![720° 离地](docs/images/flip720_1_launch.png) | ![720° 第一周](docs/images/flip720_2_turn1.png) | ![720° 第二周](docs/images/flip720_3_turn2.png) | ![720° 着地](docs/images/flip720_4_land.png) |
+
+### 2.3 三周后空翻（1080°）
+
+三周动作在单次连续腾空（$823\,\text{ms}$）内结合髋侧摆/偏航与肩部偏航三维紧致团身，依次于离地第 $328\,\text{ms}$、$561\,\text{ms}$ 与 $821\,\text{ms}$ 突破三周，末圈足底净空 $4.89\,\text{mm}$，纯空中骨盆 / 躯干净转角达 $1080.98^\circ / 1084.39^\circ$。
+
+| 1. 极限爆发起跳 | 2. 第一周高速翻转 | 3. 第二周顶点团身 | 4. 第三周收尾与着地 |
+| :---: | :---: | :---: | :---: |
+| ![1080° 起跳](docs/images/flip1080_1_launch.png) | ![1080° 第一周](docs/images/flip1080_2_turn1.png) | ![1080° 第二周](docs/images/flip1080_3_turn2.png) | ![1080° 落地](docs/images/flip1080_5_land.png) |
+
+### 2.4 复杂地形泛化与实时物理遥测
+
+系统内置 8 种涵盖低摩擦、软接触与大坡度的预设地面，并在软件内按 `/` 键提供实时实测遥测报告：
+
+| 湿滑上坡 +5°（μ=0.20 · 1080°） | 湿滑下坡 −5°（μ=0.20 · 720°） | 弹性软垫侧视图（7 ms · 360°） | 实时物理遥测面板（快捷键 `/`） |
+| :---: | :---: | :---: | :---: |
+| ![湿滑上坡](docs/images/terrain_uphill_1080.png) | ![湿滑下坡](docs/images/terrain_downhill_720.png) | ![弹性软垫](docs/images/terrain_softmat_side.png) | ![遥测面板](docs/images/ui_telemetry_1080.png) |
+
+---
+
+## 3. 快速开始与交互说明
+
+### 3.1 下载与运行（Windows x64）
+
+前往本仓库的 **[Releases 页面](https://github.com/ZHT1235456/heuristic-learning/releases)** 下载发行包：
+- **免安装便携版**：直接双击运行 `Heuristic Learning.exe` 即可全屏启动。
+- **标准安装程序**：运行 `Heuristic Learning-Setup.exe` 安装至当前用户目录。
+
+> **运行环境要求**：Windows x64 系统，需支持 WebGL 2 的显卡驱动及 Microsoft Edge WebView2 运行时（安装程序在缺少 WebView2 时可能自动联网补齐）。发布二进制未附加商业数字签名。
+
+### 3.2 快捷键与操作
+
+启动后默认以 0.5x 慢放循环演示 **360°** 后空翻；若系统启用了“减少动态效果”，则默认以暂停状态启动。底部控制栏在闲置 2.8 秒后自动隐藏，移动鼠标、触屏或按 `Tab` 即可唤回。
+
+| 快捷键 | 功能说明 |
+| --- | --- |
+| `Space` / `R` | 播放或暂停 / 从首帧重新播放 |
+| `D` | 在 `360°`、`720°`、`1080°` 之间循环切换（保持当前地面） |
+| `←` / `→` | 暂停并前后步进 `16 ms`；按住 `Shift` 时逐毫秒（`1 ms`）精细微调 |
+| `Home` / `End` | 跳转至首帧 / 末帧 |
+| `1` – `8` | 切换 8 种预设地面（详见下表） |
+| `0` / `T` | 恢复默认 3/4 视角 / 显示或隐藏质心（COM）抛物线轨迹 |
+| `M` / `H` / `/` | 展开更多设置菜单 / 隐藏或恢复全部 HUD / 查看当前动作实测遥测与许可 |
+| `F` / `F11` / `Esc` | 切换全屏 / 依次关闭弹窗、收起菜单或退出全屏 |
+
+### 3.3 预设地面参数
+
+| 键位 | 场景名称 | 滑动摩擦系数 μ | 接触时间常数 (ms) | 坡度 |
+| :---: | --- | ---: | ---: | ---: |
+| `1` | 标准平台 | 1.25 | 3.5 | 0° |
+| `2` | 硬质地面 | 0.85 | 2.5 | 0° |
+| `3` | 低摩擦地面 | 0.32 | 3.0 | 0° |
+| `4` | 弹性软垫 | 1.05 | 7.0 | 0° |
+| `5` | 面朝上坡 | 0.90 | 4.0 | +3° |
+| `6` | 面朝下坡 | 0.90 | 4.0 | −3° |
+| `7` | 湿滑上坡 | 0.20 | 3.5 | +5° |
+| `8` | 湿滑下坡 | 0.20 | 3.5 | −5° |
+
+---
+
+## 4. 控制原理与代码架构
+
+1. **单周空翻（360°）**：采用 9 阶段状态机（`ready → load → push → launch → tuck → open → absorb → recover → stand`）。当质心竖直速度 $v_z$ 首次转负时，在独立 `MjData` 中执行最多 4 次前向试算，依据质心绕两踝中点的矢状面比角动量 $h_{\text{ankle}} = H_{\text{com}}/m + \Delta z \cdot v_x - \Delta x \cdot v_z$ 动态修正展体时机与踝关节角。
+2. **多周空翻（720° / 1080°）**：结合参考轨迹前馈、支持期骨盆俯仰/角速度反馈与空中髋肩三维偏航团身耦合；在非预设局部地形扰动下，自动触发起跳探测、阻尼最小二乘（DLS）展体修正与触地缓冲探测三级在线适配，仅将通过全部安全审计的微调参数返回主仿真从初值完整重积分。
+3. **验证成绩**：8 种地形 × 3 种周数共 **24/24** 组预设及 9.5 s 延长仿真 100% 通过；单周 175 组网格消融由 122/175 提升至 **175/175**（6 个测试集共 **688/688** 通过）；多周 96 次单参数局部微调由 7/96 提升至 **96/96**，32 次三参数混合微调 **32/32** 通过。详见 [验证报告](reports/README.md) 与 [中文技术文档](docs/基于启发式学习的人形机器人空翻模拟.pdf)。
+
+| 核心模块 | 功能职责 |
+| --- | --- |
+| [src/sim/controller.ts](src/sim/controller.ts) | 底层 29 关节 PD 力矩伺服 `MotorBank` 与单周状态机 `FlipController` |
+| [src/sim/planner.ts](src/sim/planner.ts) | 斜面法向净空几何 `ContactPlane` 与孤立状态展体前向预测器 `predictor` |
+| [src/sim/references.ts](src/sim/references.ts) | 单周关节参考轨迹、坡度法向对齐与低摩擦补偿 |
+| [src/sim/multiple/controller.ts](src/sim/multiple/controller.ts) | 720° / 1080° 起跳、三维团身飞行、着地缓冲与站稳恢复控制 |
+| [src/sim/multiple/adapt.ts](src/sim/multiple/adapt.ts) | 局部地形微调的三级在线前向试算适配（起跳探测 / DLS 展体 / 缓冲探测） |
+| [src/sim/audit.ts](src/sim/audit.ts) | 空中纯转角展开计算、视觉四元数一致性与物理守恒运行时审计 |
+| [src/sim/physics.ts](src/sim/physics.ts) | MuJoCo WASM 初始化、1 kHz RK4 步进、足底接触监测与逐帧录制 |
+| [src/view/](src/view) | Three.js 场景照明、金属/橡胶 PBR 材质、地面网格与跟随相机 |
+| [docs/基于启发式学习的人形机器人空翻模拟.tex](docs/基于启发式学习的人形机器人空翻模拟.tex) | 中文 LaTeX 技术论文源码与 TikZ 彩色架构流程图 |
+
+---
+
+## 5. 从源码构建与自动化验证
+
+项目测试依赖 **Node.js ≥ 22.18**（已在 Node.js 24 上验证），桌面端打包需安装 Rust、MSVC 构建工具与 Windows SDK。已预导出全部物理与渲染模型，日常开发无需 Python。
+
+```powershell
+# 安装依赖并启动 Web 开发预览
+npm ci
+npm run dev
+```
+
+| 命令 | 说明 |
+| --- | --- |
+| `npm run desktop` | 启动 Tauri 2 桌面开发窗口 |
+| `npm run build` | TypeScript 类型检查并打包前端至 `dist/` |
+| `npm run package` | 生成桌面可执行程序与 NSIS 安装包 |
+| `npm test` | 运行物理约束、复现性及 24 组 9.5 秒延长稳态单元测试 |
+| `npm run test:ui` | 基于无头 Edge 自动验证全部 24 种动作、界面交互与离线资源 |
+| `npm run verify:flips` | 重算 3 种动作 × 8 种地面的标准及延长仿真并导出 CSV |
+| `npm run baseline:local` / `npm run verify:local` | 对比双周与三周在 96 次局部单参数微调下的消融结果 |
+| `npm run verify:mixed` | 运行 32 次三参数同时混合局部扰动测试 |
+| `npm run baseline` / `npm run verify` | 对比单周在 175 组网格及全部 688 次广域地形中的通过率 |
+
+---
+
+## 6. 仿真边界声明与开源许可
+
+> **重要声明**：所有实验均基于理想平面、理想全状态反馈及已知地面参数完成，未包含真机传感器噪声、通信延迟、电机热/电池限制或非结构化复杂地形。**本项目仅用于动力学仿真与算法研究，不连接任何实体机器人，亦不用于推算真机成功率。**
+
+- 宇树 G1 29 自由度物理与几何模型源自 [unitree_mujoco](https://github.com/unitreerobotics/unitree_mujoco/tree/1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d/unitree_robots/g1)，遵循 [BSD-3-Clause](licenses/Unitree-BSD-3-Clause.txt) 许可协议。
+- 全部第三方开源组件许可声明见 [licenses/](licenses) 目录及软件内“操作说明”面板。

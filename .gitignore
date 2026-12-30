@@ -1,0 +1,19 @@
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+.work/
+.vscode/
+*.log
+*.tsbuildinfo
+.DS_Store
+__pycache__/
+/Heuristic Learning.exe
+/Heuristic Learning-Setup.exe
+/Heuristic Learning-Source.zip
+docs/*.aux
+docs/*.out
+docs/*.toc
+docs/*.fdb_latexmk
+docs/*.fls
+docs/*.synctex.gz

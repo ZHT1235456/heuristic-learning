@@ -1,0 +1,547 @@
+%!TEX program = xelatex
+\documentclass[10.5pt,a4paper]{ctexart}
+
+% ==================== 页面与版式设置 ====================
+\usepackage[top=2.2cm, bottom=2.2cm, left=2.2cm, right=2.2cm]{geometry}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, backgrounds, fit, calc}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+
+% ==================== 配色方案 ====================
+\definecolor{PrimaryBlue}{HTML}{1B4F72}
+\definecolor{AccentTeal}{HTML}{117A65}
+\definecolor{WarmOrange}{HTML}{BA4A00}
+\definecolor{DeepPurple}{HTML}{5B2C6F}
+\definecolor{SoftBg}{HTML}{F4F6F9}
+\definecolor{LightBlue}{HTML}{EBF5FB}
+\definecolor{LightTeal}{HTML}{E8F8F5}
+\definecolor{LightOrange}{HTML}{FEF5E7}
+\definecolor{LightPurple}{HTML}{F5EEF8}
+\definecolor{BorderGray}{HTML}{BDC3C7}
+\definecolor{TextGray}{HTML}{566573}
+
+% ==================== 超链接与页眉页脚 ====================
+\hypersetup{
+    colorlinks=true,
+    linkcolor=PrimaryBlue,
+    urlcolor=AccentTeal,
+    citecolor=PrimaryBlue,
+    pdftitle={基于启发式学习的人形机器人空翻模拟},
+    pdfauthor={朱华天，GPT-6.3 Astra}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{TextGray} 基于启发式学习的人形机器人空翻模拟}
+\fancyhead[R]{\small\color{TextGray} Heuristic Learning · Unitree G1}
+\fancyfoot[C]{\small\color{TextGray} — \thepage\ —}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ==================== 章节标题美化 ====================
+\titleformat{\section}{\large\bfseries\color{PrimaryBlue}}{\thesection}{0.8em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{AccentTeal}}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{4pt}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\setlist[itemize]{leftmargin=2em, itemsep=1pt, topsep=2pt}
+\setlist[enumerate]{leftmargin=2em, itemsep=1pt, topsep=2pt}
+
+% ==================== 摘要盒与提示框样式（纯原生，零额外宏包依赖） ====================
+\newcommand{\abstractbox}[1]{%
+    \noindent\fcolorbox{PrimaryBlue}{SoftBg}{%
+        \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+            \vspace{4pt}\small #1 \vspace{4pt}
+        \end{minipage}%
+    }%
+}
+\newcommand{\calloutbox}[1]{%
+    \noindent\fcolorbox{AccentTeal}{LightTeal}{%
+        \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+            \vspace{3pt}\small #1 \vspace{3pt}
+        \end{minipage}%
+    }%
+}
+
+% ==================== 文档开始 ====================
+\begin{document}
+
+% 标题区
+\begin{center}
+    {\LARGE\bfseries\color{PrimaryBlue} 基于启发式学习的人形机器人空翻模拟}\\[10pt]
+    {\large 朱华天，GPT-6.3 Astra}\\[5pt]
+    {\normalsize 2026年12月31日}\\[4pt]
+    {\small\color{TextGray} GitHub 开源仓库：\url{https://github.com/ZHT1235456/heuristic-learning}}
+\end{center}
+
+\vspace{4pt}
+
+\abstractbox{%
+\textbf{\color{PrimaryBlue} 摘要：}
+高动态人形机器人空翻动作长期被视为强化学习（RL）与深度神经网络策略的典型应用领域。受 OpenAI 研究员翁家翌（Jiayi Weng）提出的“启发式学习（Heuristic Learning, HL）”范式启发，本文设计并实现了一套完全不依赖神经网络训练与梯度下降的宇树 G1（Unitree G1，29 自由度）人形机器人空翻物理仿真系统。系统以显式、可读、确定性的控制代码作为策略载体，结合 1\,kHz 步长的 MuJoCo WebAssembly 刚体动力学引擎与 Three.js 高精度三维渲染，实现了单次起跳条件下的 $360^\circ$（单周）、$720^\circ$（双周）及 $1080^\circ$（三周）后空翻动作。针对单周空翻，控制器融合了 9 阶段有限状态机、基于踝关节比角动量守恒的孤立状态前向试算（Rollout）展体预测以及坡度/摩擦补偿；针对双周与三周空翻，构建了参考轨迹前馈与支持期骨盆反馈相结合的追踪架构，并引入起跳探测、阻尼最小二乘（DLS）展体修正与触地缓冲试算三级在线局部适配机制。在标准平台、硬质地面、低摩擦地面、弹性软垫及 $\pm 3^\circ/\pm 5^\circ$ 坡面等 8 种预设地形下，全部 24 组动作及 9.5\,s 延长稳定性检验通过率达 100\%；在单周 688 次广域地形验证与多周 96 次单参数/32 次混合微调验证中均实现 100\% 通过，充分验证了“代码即策略”在复杂高动态物理控制中的可行性与工程透明性。
+
+\vspace{4pt}
+\textbf{\color{PrimaryBlue} 关键词：} 启发式学习；人形机器人；宇树 G1；后空翻仿真；MuJoCo；前向试算；无神经网络控制
+}
+
+% ==================== 第一节 ====================
+\section{引言与研究背景}
+
+人形机器人的高动态特技动作（如原地后空翻、多周连续空翻及复杂地面自适应落地）涉及欠驱动自由基座动力学、瞬时大冲击接触约束、多关节力矩饱和以及毫秒级空中姿态调制，是机器人运动控制领域极具挑战性的基准问题。近年来，主流方案高度依赖深度强化学习（Deep Reinforcement Learning, DRL）：通过在 GPU 集群中并行运行数百万至数亿步物理仿真，借助精心设计的复合奖励函数与域随机化（Domain Randomization），训练黑盒多层感知机（MLP）或 Transformer 策略网络。然而，此类方法存在训练成本高昂、超参数敏感、策略不可解释、灾难性遗忘（Catastrophic Forgetting）以及修改局部行为困难等固有局限。
+
+针对这一现状，OpenAI 核心研究员\textbf{翁家翌（Jiayi Weng）}在《\textit{Beating Neural Nets with Code}》（用代码击败神经网络）与《\textit{Learning Beyond Gradients}》等系列研究实践中，系统性地提出并验证了\textbf{启发式学习（Heuristic Learning, HL）}这一新范式。其核心思想在于：借助具备强推理与代码生成能力的大语言模型/编程智能体（Coding Agent），直接编写、执行、诊断并迭代重写显式程序代码，利用物理仿真环境的精确遥测与失败日志作为反馈信号，在\textbf{不更新任何神经网络权重、不执行反向传播}的前提下，求解高复杂度控制与感知任务。
+
+本项目（\texttt{Heuristic Learning}）正是对翁家翌启发式学习思想在高维人形机器人动力学控制领域的一次系统化工程验证。我们以宇树科技官方 29 自由度 Unitree G1 人形机器人刚体模型为对象，在浏览器与桌面端离线环境中构建了基于 MuJoCo 4.2.0 WASM 与 Three.js 的实时交互仿真平台（打包为 Tauri 2 Windows 桌面软件），在\textbf{零神经网络、零预训练权重}条件下，稳定完成了 $360^\circ$、$720^\circ$ 与 $1080^\circ$ 三种难度的单次起跳后空翻，并在多达 8 种复杂地面条件下通过了严格的物理守恒与力学验收。
+
+% ==================== 第二节 ====================
+\newpage
+\section{启发式学习（Heuristic Learning）技术原理}
+
+\subsection{翁家翌的“代码即策略”范式革新}
+
+传统深度学习范式将环境交互经验压缩进连续高维参数空间 $\theta \in \mathbb{R}^d$ 中，策略更新依赖随机梯度估计 $\theta_{k+1} = \theta_k + \alpha \nabla_\theta J(\theta_k)$。与之截然不同，翁家翌提出的启发式学习将策略空间直接定义为\textbf{可执行、可读、可模块化的程序代码空间} $\mathcal{P}$。在机器人仿真场景下，其演化闭环如图~\ref{fig:hl_paradigm} 所示。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=0.85cm and 1.1cm,
+    font=\small,
+    box/.style={
+        rectangle, rounded corners=5pt, draw=#1, fill=#1!10,
+        thick, minimum width=3.3cm, minimum height=1.15cm,
+        align=center
+    },
+    widebox/.style={
+        rectangle, rounded corners=5pt, draw=#1, fill=#1!12,
+        thick, minimum width=4.2cm, minimum height=1.15cm,
+        align=center
+    },
+    arrow/.style={-{Stealth[length=6pt, width=4.5pt]}, thick, color=PrimaryBlue},
+    dashedarrow/.style={-{Stealth[length=5.5pt, width=4pt]}, thick, dashed, color=WarmOrange},
+    labelstyle/.style={font=\scriptsize\bfseries, fill=white, inner sep=2pt}
+]
+    % Nodes
+    \node[widebox=DeepPurple] (agent) {\textbf{\color{DeepPurple} 编程智能体（Coding Agent）}\\{\scriptsize 物理推理 · 误差归因 · 代码重构}};
+    \node[widebox=PrimaryBlue, right=2.6cm of agent] (code) {\textbf{\color{PrimaryBlue} 显式启发式控制策略 $\pi_{\text{code}}$}\\{\scriptsize 状态机 · PD 伺服 · 前向试算 · DLS 修正}};
+    \node[widebox=AccentTeal, below=1.45cm of code] (sim) {\textbf{\color{AccentTeal} MuJoCo 1\,kHz 刚体动力学仿真}\\{\scriptsize Unitree G1 29-DoF · RK4 积分 · 接触约束}};
+    \node[widebox=WarmOrange, below=1.45cm of agent] (audit) {\textbf{\color{WarmOrange} 物理审计与遥测诊断引擎}\\{\scriptsize 净转角 · 角动量守恒 · 越限/自碰撞检测}};
+
+    % Arrows
+    \draw[arrow] (agent.east) -- node[labelstyle, above=3pt] {直接生成/修订源码} (code.west);
+    \draw[arrow] (code.south) -- node[labelstyle, right=3pt] {29 路限幅关节力矩 $\tau(t)$} (sim.north);
+    \draw[arrow] (sim.west) -- node[labelstyle, below=3pt] {逐毫秒轨迹与接触状态} (audit.east);
+    \draw[arrow, color=DeepPurple] (audit.north) -- node[labelstyle, left=3pt, align=center] {失败归因与量化指标\\（无反向传播/无梯度）} (agent.south);
+
+    % Regression test shield
+    \node[rectangle, rounded corners=4pt, draw=AccentTeal, fill=LightTeal, dashed,
+          below=0.65cm of $(audit.south)!0.5!(sim.south)$, text width=12.4cm, inner sep=6pt, align=center] (reg) {
+        \scriptsize \textbf{\color{AccentTeal} 回归测试防护网（抗灾难性遗忘）：}
+        通过版本控制与自动化测试集（24 组预设 + 688 次单周 + 128 次多周微调），\\
+        确保新增地形或高周数能力时\textbf{绝不破坏已有动作}，最终固化为确定性、零权重的轻量级控制程序。
+    };
+    \draw[dashedarrow, color=AccentTeal] (audit.south) |- (reg.west);
+    \draw[dashedarrow, color=AccentTeal] (sim.south) |- (reg.east);
+\end{tikzpicture}
+\caption{受 OpenAI 翁家翌启发的启发式学习（Heuristic Learning）无神经网络闭环演化流程图}
+\label{fig:hl_paradigm}
+\end{figure}
+
+相比于传统深度强化学习，启发式学习在人形机器人控制中展现出四项本质优势：
+\begin{enumerate}
+    \item \textbf{可解释性与物理先验嵌入：} 控制器直接显式编码了刚体角动量守恒、抛体腾空时间估计、足底法向净空几何以及关节限幅保护，任何一次落地失稳都能精确定位到具体物理变量（如腾空角动量偏差或触地足掌俯仰角误差），而非面对不可解释的神经激活。
+    \item \textbf{无梯度语义反馈（Gradient-Free Loop）：} 传统 RL 仅凭标量奖励难以定位“为何第 1954 毫秒足尖先触地导致弹跳”，而启发式学习通过读取结构化诊断日志（如 \texttt{reboundMs}、\texttt{footExcursionMm}、\texttt{thirdTurnGapMm}），由智能体直接对状态切换条件、增益曲线或预测公式进行精准手术式修订。
+    \item \textbf{彻底消除灾难性遗忘：} 神经网络更新权重往往会引发旧地形性能退化；而启发式学习将单周控制、多周追踪与地形补偿解耦为独立函数与标定参数表，并由单元测试与回归验证脚本强制锁死既有指标。
+    \item \textbf{极致轻量化与 100\% 确定性：} 运行时无需 GPU 推理与神经网络框架，纯 TypeScript 控制器配合 MuJoCo WASM 即可在普通桌面 CPU 上以 1\,ms 步长完成全链路确定性复现。
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{启发式学习（HL）与传统深度强化学习（DRL）在人形机器人空翻控制中的对比}
+\label{tab:hl_vs_drl}
+\small
+\begin{tabular}{@{}p{2.6cm}p{6.0cm}p{6.0cm}@{}}
+\toprule
+\textbf{对比维度} & \textbf{传统深度强化学习（DRL）} & \textbf{启发式学习（Heuristic Learning, HL）} \\
+\midrule
+策略表示形式 & 黑盒神经网络权重（MLP/Transformer） & 显式可读源码（状态机、PD 伺服、物理预测器） \\
+学习与优化机制 & 反向传播与策略梯度（PPO/SAC 等） & 仿真遥测诊断驱动的代码迭代与数值试算 \\
+物理先验利用 & 隐式编码于复杂奖励函数与课程设计中 & 显式写入角动量公式、运动学约束与前向仿真 \\
+灾难性遗忘 & 显著，跨地形/跨任务微调易引发旧能力退化 & 通过模块化代码结构与自动化回归测试彻底规避 \\
+确定性与可审计性 & 随机采样、受硬件浮点与并行度影响 & 严格确定性执行，物理轨迹偏差 $< 10^{-6}\,\text{m}$ \\
+部署与算力开销 & 训练需大规模 GPU 集群，推理依赖张量库 & 零训练开销，浏览器/桌面单核 CPU 实时 1\,kHz 解算 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==================== 第三节 ====================
+\section{系统架构与三维交互仿真平台}
+
+\subsection{软硬件架构与物理保真度边界}
+
+本系统采用前后端解耦的离线桌面架构：物理层基于 \texttt{@mujoco/mujoco 4.2.0}（WebAssembly 编译）在独立 Web Worker 中执行 1\,kHz（$\Delta t = 1\,\text{ms}$）四阶龙格-库塔（RK4）积分，重力加速度 $g = 9.81\,\text{m/s}^2$；渲染层采用 Three.js 0.188.0 加载独立的宇树 G1 高精度展示网格（GLB 格式，无任何内置动画轨道），实时同步物理引擎输出的刚体位置与四元数；桌面封装基于 Vite 8.4 与 Tauri 2，生成免安装独立可执行文件（\texttt{Heuristic Learning.exe}）与 Windows 安装包（\texttt{Heuristic Learning-Setup.exe}），全部资源本地打包，运行全程无需联网。
+
+物理模型严格源自宇树官方 29 自由度 G1 MJCF 定义（BSD-3-Clause 许可），完整保留了自由浮动骨盆基座、37 个机器人碰撞凸包几何体、各连杆质量惯量、关节阻尼与执行器力矩范围。仿真运行期间，控制器\textbf{唯一允许写入的物理通道}为 29 个执行器的力矩向量 $\tau \in \mathbb{R}^{29}$，骨盆的空间平动、俯仰翻转及腾空时间完全由牛顿-欧拉刚体动力学与地面接触求解器自然涌现。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/ui_overview.png}
+    \caption{主交互界面：360° 空中倒立瞬间、质心抛物线轨迹与悬浮控制栏}
+    \label{fig:ui_overview}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{images/ui_telemetry_1080.png}
+    \caption{实测遥测面板（快捷键 \texttt{/}）：1080° 三周各圈耗时与足底净空读数}
+    \label{fig:ui_telemetry}
+\end{subfigure}
+\caption{Heuristic Learning 桌面仿真平台界面与实时物理遥测展示}
+\label{fig:ui_system}
+\end{figure}
+
+如图~\ref{fig:ui_system} 所示，用户可通过底部控制栏或键盘快捷键自由切换 $360^\circ$、$720^\circ$、$1080^\circ$ 三种空翻周数、8 种预设地面（快捷键 \texttt{1}–\texttt{8}）、0.1x–2x 变速回放、1\,ms/16\,ms 单步微调（\texttt{Shift+←/→}）以及质心轨迹开关（\texttt{T}）。按 \texttt{/} 键可调出当前动作的实时物理审计报告，清晰展示纯腾空时长、质心最高点、骨盆与躯干净转角、每一周完成的精确毫秒时刻以及完成最后一周时的足底净空。
+
+% ==================== 第四节 ====================
+\section{人形机器人空翻动力学控制架构}
+
+\subsection{29 自由度关节力矩伺服与多阶段控制流程}
+
+所有空翻模式共享底层执行器接口 \texttt{MotorBank}。在每个 1\,ms 控制周期内，控制器依据关节角度 $q_{7+i}$ 与角速度 $\dot{q}_{6+i}$ 计算 PD 反馈力矩并施加执行器限幅：
+\begin{equation}
+\tau_i = \operatorname{clip}\Big( K_{p,i} \big(q_{i}^{\text{ref}} + \Delta q_{i}^{\text{side}} - q_{7+i}\big) - K_{d,i}\,\dot{q}_{6+i} + u_{i}^{\text{bal}}, \; \tau_i^{\min}, \; \tau_i^{\max} \Big), \quad i = 0, \dots, 28
+\end{equation}
+其中 $\Delta q_i^{\text{side}}$ 用于多周空翻时的髋关节侧摆/偏航与肩关节偏航镜像耦合，以在高速团身时进一步压缩转动惯量并避免肢体自碰撞；$u_i^{\text{bal}}$ 仅作用于双踝俯仰关节，用于落地缓冲阶段的速度阻尼与姿态稳态校正。单周空翻对膝关节施加更严格的 $\pm 120\,\text{N}\cdot\text{m}$ 限幅，双周与三周则采用宇树 G1 原始模型的 $\pm 139\,\text{N}\cdot\text{m}$ 上限。
+
+系统完整的控制与前向试算架构如图~\ref{fig:ctrl_arch} 所示，清晰划分了地面支撑期、空中自由飞行期、着地缓冲恢复期以及孤立状态预测器的数据流向。
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=0.55cm and 0.65cm,
+    font=\scriptsize,
+    phase/.style={
+        rectangle, rounded corners=4pt, draw=#1, fill=#1!14,
+        thick, minimum width=2.25cm, minimum height=0.95cm,
+        align=center
+    },
+    module/.style={
+        rectangle, rounded corners=4pt, draw=#1, fill=#1!10,
+        thick, minimum width=3.55cm, minimum height=1.0cm,
+        align=center
+    },
+    arr/.style={-{Stealth[length=5pt, width=3.8pt]}, thick, color=PrimaryBlue},
+    darr/.style={-{Stealth[length=5pt, width=3.8pt]}, thick, dashed, color=WarmOrange}
+]
+    % Main timeline (top row)
+    \node[phase=PrimaryBlue] (p1) {\textbf{\color{PrimaryBlue} 1. 准备与蓄力}\\{\tiny ready $\to$ load}\\{\tiny 足掌随坡面法向对齐}};
+    \node[phase=PrimaryBlue, right=of p1] (p2) {\textbf{\color{PrimaryBlue} 2. 爆发蹬伸}\\{\tiny push $\to$ launch}\\{\tiny 坡度/摩擦补偿与前馈}};
+    \node[phase=AccentTeal, right=of p2] (p3) {\textbf{\color{AccentTeal} 3. 空中团身翻腾}\\{\tiny tuck}\\{\tiny 压缩转动惯量·高速旋转}};
+    \node[phase=AccentTeal, right=of p3] (p4) {\textbf{\color{AccentTeal} 4. 展体对准}\\{\tiny open}\\{\tiny 调整展体时机与踝角}};
+    \node[phase=DeepPurple, right=of p4] (p5) {\textbf{\color{DeepPurple} 5. 缓冲与站稳}\\{\tiny absorb $\to$ recover $\to$ stand}\\{\tiny 踝速度阻尼·刚度恢复}};
+
+    \draw[arr] (p1) -- (p2);
+    \draw[arr] (p2) -- (p3);
+    \draw[arr] (p3) -- (p4);
+    \draw[arr] (p4) -- (p5);
+
+    % Isolated Rollout Predictors (middle row)
+    \node[module=WarmOrange, below=1.05cm of $(p2.south)!0.5!(p3.south)$] (pred1) {
+        \textbf{\color{WarmOrange} 单周展体前向预测器（\texttt{predictor}）}\\
+        质心 $v_z < 0$ 时复制状态至孤立 \texttt{MjData}\\
+        最多 4 次试算，基于 $h_{\text{ankle}}$ 修正展体时机与踝角
+    };
+    \node[module=WarmOrange, below=1.05cm of $(p4.south)!0.5!(p5.south)$] (pred2) {
+        \textbf{\color{WarmOrange} 多周三级局部适配（\texttt{adapt}）}\\
+        (1) 72 组起跳探测排序 $\to$ (2) DLS 阻尼最小二乘展体\\
+        $\to$ (3) 触地缓冲探测（仅回传修正量，从初值重积分）
+    };
+
+    % Connections to predictors
+    \draw[darr] (p3.south) -- ++(0,-0.32) -| (pred1.north);
+    \draw[darr] (pred1.east) -- ++(0.35,0) |- ($(p4.south)+( -0.25, -0.32)$) -- ($(p4.south)+(-0.25,0)$);
+    \draw[darr] (p2.south) -- ++(0,-0.5) -| (pred2.west);
+    \draw[darr] (pred2.north) -- ++(0,0.22) -| ($(p4.south)+(0.35,0)$);
+    \draw[darr] (pred2.north) -- ++(0,0.22) -| (p5.south);
+
+    % Bottom physical layer
+    \node[rectangle, rounded corners=4pt, draw=PrimaryBlue, fill=LightBlue, thick,
+          below=0.7cm of $(pred1.south)!0.5!(pred2.south)$, minimum width=14.6cm, minimum height=0.8cm, align=center] (mj) {
+        \textbf{\color{PrimaryBlue} 底层物理执行与审计层：}
+        \texttt{MotorBank} 29 关节 PD 力矩限幅 $\longrightarrow$ MuJoCo 4.2.0 RK4（1\,ms）$\longrightarrow$ \texttt{audit.ts} 空中净转角、抛物线与角动量守恒核验
+    };
+
+    \draw[arr, color=PrimaryBlue] (pred1.south) -- (pred1.south |- mj.north);
+    \draw[arr, color=PrimaryBlue] (pred2.south) -- (pred2.south |- mj.north);
+
+    % Swimlane background labels
+    \begin{pgfonlayer}{background}
+        \node[fit=(p1)(p2), draw=PrimaryBlue!35, fill=LightBlue!45, rounded corners=5pt, inner sep=4pt, label={[font=\tiny\bfseries, color=PrimaryBlue]above:支撑期（Stance）}] {};
+        \node[fit=(p3)(p4), draw=AccentTeal!35, fill=LightTeal!45, rounded corners=5pt, inner sep=4pt, label={[font=\tiny\bfseries, color=AccentTeal]above:自由腾空期（Free Flight）}] {};
+        \node[fit=(p5), draw=DeepPurple!35, fill=LightPurple!45, rounded corners=5pt, inner sep=4pt, label={[font=\tiny\bfseries, color=DeepPurple]above:着地恢复期（Landing）}] {};
+    \end{pgfonlayer}
+\end{tikzpicture}
+\caption{宇树 G1 后空翻多阶段状态机与孤立状态前向试算（Rollout）控制架构图}
+\label{fig:ctrl_arch}
+\end{figure}
+
+\subsection{单周（360°）空翻：角动量守恒驱动的前向展体预测}
+
+单周空翻控制器 \texttt{FlipController} 包含 9 个物理状态（\texttt{ready} $\to$ \texttt{load} $\to$ \texttt{push} $\to$ \texttt{launch} $\to$ \texttt{tuck} $\to$ \texttt{open} $\to$ \texttt{absorb} $\to$ \texttt{recover} $\to$ \texttt{stand}）。起跳前，双足姿态依据已知斜面倾角与法向量自动对齐，并在低摩擦或大坡度下调整摆臂幅值、蹬伸周期与踝关节补偿。当双脚均失去接触、足底最小法向净空超过 3\,mm 且质心竖直速度 $v_z > 0$ 时，判定离地并转入团身阶段，通过屈髋屈膝显著降低矢状面转动惯量。
+
+当质心竖直速度首次转为负值（越过最高点开始下落）时，控制器触发单次在线预测器 \texttt{predictor}：将当前物理状态完整拷贝至独立的 \texttt{MjData} 试算副本中（绝不写回正式仿真），向前积分直至足底触地，最多迭代 4 次。在矢状面内，机器人质心绕两踝中点的比角动量（单位质量角动量）满足：
+\begin{equation}
+h_{\text{ankle}} = \frac{H_{\text{com}}}{m} + \Delta z \cdot v_x - \Delta x \cdot v_z
+\end{equation}
+其中 $H_{\text{com}}$ 为绕质心的横向角动量，$m$ 为机器人总质量，$\Delta x, \Delta z$ 分别为质心相对两踝中点的前向与竖直位移。控制器由此推算理想落脚点相对位移目标：
+\begin{equation}
+\Delta x^{*} = \frac{H_{\text{com}}/m + \Delta z \cdot v_x + r_{\text{reserve}}}{\min(-0.5, \; v_z)}
+\end{equation}
+依据预测触地时的落脚偏差 $e_x = (\Delta x - \Delta x^*)$ 与足掌相对坡面的俯仰误差 $e_{\text{foot}} = 3.6^\circ - \theta_{\text{foot}}$，预测器迭代修正展体起始时刻 \texttt{plan.at}、展体过渡宽度 \texttt{plan.width} 与踝关节偏置 \texttt{plan.ankle}，使机器人着地瞬间既能借助膝髋屈曲平稳吸收剩余后翻角动量，又不会产生向后倾倒或足尖回弹。
+
+\subsection{双周（720°）与三周（1080°）空翻：多周追踪与三级局部适配}
+
+相比单周动作，双周与三周后空翻必须在\textbf{单次蹬地、单次连续腾空（约 812–841\,ms）}内实现超过 $720^\circ$ 与 $1080^\circ$ 的纯空中净转角（骨盆与躯干同时达标，且不含起跳仰身与落地恢复段）。为此，\texttt{MultiController} 采用以下三项核心设计：
+\begin{itemize}
+    \item \textbf{高能参考轨迹与支持期反馈：} 预先借助左右对称简化模型、角动量约束与数值优化求解参考关节角、角速度及前馈力矩表，再经完整 G1 接触模型对 8 种地面逐一标定。蹬伸阶段引入骨盆俯仰角与俯仰角速度反馈修正踝关节力矩，并在脚尖卸载瞬间主动制动踝跖屈。
+    \item \textbf{三维姿态紧凑团身耦合：} 空中团身期不仅大幅屈髋屈膝，还联合调制髋关节侧摆（Roll）、髋偏航（Yaw），三周模式进一步引入肩关节偏航耦合，在避免腿臂自碰撞的同时最大化角速度（三周峰值关节角速度可达 $36.8\text{–}40.7\,\text{rad/s}$）。
+    \item \textbf{三级在线局部地形适配（\texttt{adapt.ts}）：} 当目标地面参数在标定点附近发生微调且默认参数未通过审计时，控制器在蹬伸末段（提前 104\,ms）于独立 \texttt{MjData} 中启动三级试算：(1) 确定性采样 72 组起跳微调并按预计腾空时间、角动量、水平速度与骨盆倾角打分排序；(2) 从展体前状态出发，利用阻尼最小二乘法（\texttt{aim}）迭代优化 14 维展体关节偏置以最小化足底净空、足掌倾角与质心臂长残差；(3) 枚举触地缓冲时机与关节偏置（\texttt{impactProbe}），严格剔除越限、自碰撞与二次离地弹跳的候选解。最终仅将通过全部检验的关节微调量（\texttt{Trim}）返回正式仿真并从初始站姿完整重积分。
+\end{itemize}
+
+% ==================== 第五节 ====================
+\section{多类型空翻过程仿真与可视化分析}
+
+本节通过高分辨率逐帧截图与质心轨迹可视化，系统展示宇树 G1 在标准平台及极端复杂地形下完成 $360^\circ$、$720^\circ$ 与 $1080^\circ$ 后空翻的全过程动力学特征。
+
+\subsection{360° 单周后空翻全过程}
+
+如图~\ref{fig:flip360} 所示，在标准平台（$\mu = 1.25$，接触时间常数 $3.5\,\text{ms}$，坡度 $0^\circ$）上，机器人先下蹲蓄力并向前上方摆臂产生爆发性蹬伸（图~\ref{fig:f360_1}）；离地后迅速收拢双腿完成空中倒立翻腾，质心最高点达 $1.157\,\text{m}$，纯腾空时长 $629\,\text{ms}$（图~\ref{fig:f360_2}）；越过最高点后，前向预测器在离地第 $409\,\text{ms}$ 精准触发展体，双腿沿预期落脚点舒展对准地面（图~\ref{fig:f360_3}）；触地后膝踝柔性缓冲并迅速恢复直立，全过程躯干净转角 $359.36^\circ$，末态俯仰误差仅 $0.864^\circ$（图~\ref{fig:f360_4}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.485\textwidth}
+    \includegraphics[width=\textwidth]{images/flip360_1_load.png}
+    \caption{蓄力爆发蹬伸与摆臂起跳（\texttt{push $\to$ launch}）}
+    \label{fig:f360_1}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.485\textwidth}
+    \includegraphics[width=\textwidth]{images/flip360_2_tuck.png}
+    \caption{空中倒立团身与质心抛物线顶点（\texttt{tuck}）}
+    \label{fig:f360_2}
+\end{subfigure}
+
+\vspace{5pt}
+\begin{subfigure}[b]{0.485\textwidth}
+    \includegraphics[width=\textwidth]{images/flip360_3_open.png}
+    \caption{前向预测触发展体与足掌对准（\texttt{open}）}
+    \label{fig:f360_3}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.485\textwidth}
+    \includegraphics[width=\textwidth]{images/flip360_4_land.png}
+    \caption{双足全接触缓冲与稳态站立恢复（\texttt{absorb $\to$ stand}）}
+    \label{fig:f360_4}
+\end{subfigure}
+\caption{宇树 G1 在标准平台上执行 360° 单周后空翻的关键阶段序列}
+\label{fig:flip360}
+\end{figure}
+
+\subsection{720° 双周后空翻全过程}
+
+双周后空翻要求在单次起跳中获得显著更高的竖直初速度与后翻角动量。如图~\ref{fig:flip720} 所示，标准平台上机器人于第 $1136\,\text{ms}$ 离地（图~\ref{fig:f720_1}），质心腾空高度跃升至 $1.545\,\text{m}$，纯腾空时长达 $822\,\text{ms}$。离地后第 $473\,\text{ms}$ 完成第一周完整翻转，此时足底距地仍高达 $1262.1\,\text{mm}$（图~\ref{fig:f720_2}）；随后在紧致团身姿态下高速完成第二周翻转（图~\ref{fig:f720_3}），于离地第 $818\,\text{ms}$（触地前 $4\,\text{ms}$）达成双周目标，足底净空 $13.80\,\text{mm}$；最终于第 $1958\,\text{ms}$ 稳健着地缓冲（图~\ref{fig:f720_4}），期间骨盆与躯干纯空中净转角分别达 $721.43^\circ$ 与 $722.71^\circ$，无任何落地回弹（\texttt{reboundMs = 0}）。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.485\textwidth}
+    \includegraphics[width=\textwidth]{images/flip720_1_launch.png}
+    \caption{高能蹬伸离地瞬间（$t \approx 1152\,\text{ms}$）}
+    \label{fig:f720_1}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.485\textwidth}
+    \includegraphics[width=\textwidth]{images/flip720_2_turn1.png}
+    \caption{第一周高速倒立翻转与紧致收腿}
+    \label{fig:f720_2}
+\end{subfigure}
+
+\vspace{5pt}
+\begin{subfigure}[b]{0.485\textwidth}
+    \includegraphics[width=\textwidth]{images/flip720_3_turn2.png}
+    \caption{第二周空中持续旋转与髋偏航耦合}
+    \label{fig:f720_3}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.485\textwidth}
+    \includegraphics[width=\textwidth]{images/flip720_4_land.png}
+    \caption{无回弹着地缓冲与姿态回正恢复}
+    \label{fig:f720_4}
+\end{subfigure}
+\caption{宇树 G1 在标准平台上执行 720° 双周后空翻的关键阶段序列}
+\label{fig:flip720}
+\end{figure}
+
+\subsection{1080° 三周后空翻全过程}
+
+$1080^\circ$ 三周后空翻代表了宇树 G1 在现有 $\pm 139\,\text{N}\cdot\text{m}$ 膝关节力矩上限下的动力学极限。如图~\ref{fig:flip1080} 所示，标准平台上机器人纯腾空时长 $823\,\text{ms}$，质心峰值高度 $1.545\,\text{m}$。通过极限紧凑团身与髋肩三维偏航协调（图~\ref{fig:f1080_2}、\ref{fig:f1080_3}），机器人在离地后第 $328\,\text{ms}$、$561\,\text{ms}$ 与 $821\,\text{ms}$ 依次突破第一、二、三周，对应足底净空分别为 $1269.7\,\text{mm}$、$1453.7\,\text{mm}$ 与 $4.89\,\text{mm}$（图~\ref{fig:f1080_4}）。最终纯空中骨盆净转角 $1080.98^\circ$、躯干净转角 $1084.39^\circ$，着地后两踝中点前后总位移仅 $20.3\,\text{mm}$，迅速收敛至稳定直立状态。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.485\textwidth}
+    \includegraphics[width=\textwidth]{images/flip1080_1_launch.png}
+    \caption{极限蹬伸起跳（$t \approx 1152\,\text{ms}$）}
+    \label{fig:f1080_1}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.485\textwidth}
+    \includegraphics[width=\textwidth]{images/flip1080_2_turn1.png}
+    \caption{第一周快速倒立（离地第 328\,ms 破周）}
+    \label{fig:f1080_2}
+\end{subfigure}
+
+\vspace{5pt}
+\begin{subfigure}[b]{0.485\textwidth}
+    \includegraphics[width=\textwidth]{images/flip1080_3_turn2.png}
+    \caption{第二周顶点紧致团身（髋肩偏航协同）}
+    \label{fig:f1080_3}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.485\textwidth}
+    \includegraphics[width=\textwidth]{images/flip1080_5_land.png}
+    \caption{完成第三周后精准触地缓冲与站稳}
+    \label{fig:f1080_4}
+\end{subfigure}
+\caption{宇树 G1 在标准平台上执行 1080° 三周后空翻的关键阶段序列}
+\label{fig:flip1080}
+\end{figure}
+
+\subsection{复杂地形与多视角泛化演示}
+
+除标准水平平台外，系统内置 8 种物理差异显著的预设地面，覆盖低摩擦（$\mu=0.20\text{–}0.32$）、软接触（接触时间常数 $7\,\text{ms}$）与大坡度（$\pm 3^\circ, \pm 5^\circ$）。图~\ref{fig:terrains} 展示了湿滑上坡 $5^\circ$（$\mu=0.20$）上的 $1080^\circ$ 空翻、湿滑下坡 $5^\circ$（$\mu=0.20$）上的 $720^\circ$ 空翻以及弹性软垫上 $360^\circ$ 空翻的矢状面正侧视角。在低抓地力斜面上，控制器自动抑制蹬地滑移并调整落脚角度，使机器人在整个腾空与着地过程中保持高度鲁棒性。
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/terrain_uphill_1080.png}
+    \caption{湿滑上坡 $+5^\circ$（$\mu=0.20$）1080°}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/terrain_downhill_720.png}
+    \caption{湿滑下坡 $-5^\circ$（$\mu=0.20$）720°}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/terrain_softmat_side.png}
+    \caption{弹性软垫（$7\,\text{ms}$）360° 侧视图}
+\end{subfigure}
+\caption{复杂预设地面条件（湿滑上下坡与弹性软垫）下的空翻仿真截图}
+\label{fig:terrains}
+\end{figure}
+
+% ==================== 第六节 ====================
+\section{定量实验验证与物理审计结果}
+
+\subsection{严格验收判据}
+
+为杜绝“视觉穿模”或“数值作弊”，项目构建了全自动物理审计模块（详见 \texttt{tests/metrics.mjs} 与 \texttt{src/sim/audit.ts}），所有测试组合均须同时满足以下硬约束：
+\begin{itemize}
+    \item \textbf{力学守恒核验：} 腾空阶段（剔除首尾净空 $\le 3\,\text{mm}$ 区段，至少保留 $425\,\text{ms}$）质心抛物线轨迹误差 $\le 0.1\,\text{mm}$，绕质心横向角动量波动 $\le 0.001\,\text{kg}\cdot\text{m}^2/\text{s}$。
+    \item \textbf{独立视觉四元数核验：} 直接读取发往 Three.js 的骨盆与躯干四元数重算展开俯仰角，与物理引擎内部读数偏差须 $\le 0.001^\circ$。
+    \item \textbf{完整度与安全性：} 零关节越限、零力矩超幅、零自碰撞、零非足部触地；双周/三周纯腾空转角均达标且首次落地后无二次双脚腾空（\texttt{reboundMs = 0}）。
+    \item \textbf{末段稳态与 9.5\,s 延长检验：} 末段 $200\,\text{ms}$ 内躯干俯仰误差 $< 3^\circ$，$|v_x| < 0.06\,\text{m/s}$，$|v_z| < 0.03\,\text{m/s}$，至少 6 个足底接触点着地；24 组预设额外延长仿真至 $9.5\,\text{s}$ 逐毫秒复核。
+\end{itemize}
+
+\subsection{8 种预设地面 24 组全量实测数据}
+
+表~\ref{tab:preset_results} 汇总了 $720^\circ$ 与 $1080^\circ$ 在全部 8 种预设地形上的实测指标。全部 24 组预设组合（含 $360^\circ$ 的 8 组）及对应的 $9.5\,\text{s}$ 延长仿真均以 \textbf{100\% 通过率} 完成验收。实测表明，质心轨迹抛物线误差低至 $2.2\times 10^{-7}\text{–}4.5\times 10^{-6}\,\text{m}$，角动量守恒偏差低于 $2.8\times 10^{-4}\,\text{kg}\cdot\text{m}^2/\text{s}$，物理保真度极高。
+
+\begin{table}[htbp]
+\centering
+\caption{宇树 G1 在 8 种预设地面上执行 720° 与 1080° 后空翻的物理实测数据}
+\label{tab:preset_results}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccc|ccc|ccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{预设地面}} & \multirow{2}{*}{$\mu$} & \multirow{2}{*}{\shortstack{\textbf{接触}\\\textbf{ms}}} & \multirow{2}{*}{\textbf{坡度}} & \multicolumn{3}{c|}{\textbf{720° 双周后空翻}} & \multicolumn{3}{c}{\textbf{1080° 三周后空翻}} \\
+\cmidrule(lr){5-7} \cmidrule(l){8-10}
+ & & & & 腾空/ms & 骨盆/躯干转角 ($^\circ$) & 末圈净空/mm & 腾空/ms & 骨盆/躯干转角 ($^\circ$) & 末圈净空/mm \\
+\midrule
+1. 标准平台 & 1.25 & 3.5 & $0^\circ$ & 822 & 721.43 / 722.71 & 13.80 & 823 & 1080.98 / 1084.39 & 4.89 \\
+2. 硬质地面 & 0.85 & 2.5 & $0^\circ$ & 817 & 722.77 / 725.55 & 21.45 & 824 & 1081.12 / 1084.29 & 8.50 \\
+3. 低摩擦地面 & 0.32 & 3.0 & $0^\circ$ & 812 & 723.55 / 721.45 & 28.63 & 841 & 1081.96 / 1081.67 & 17.19 \\
+4. 弹性软垫 & 1.05 & 7.0 & $0^\circ$ & 817 & 722.62 / 726.23 & 14.39 & 824 & 1081.32 / 1083.31 & 6.25 \\
+5. 面朝上坡 & 0.90 & 4.0 & $+3^\circ$ & 819 & 725.18 / 723.81 & 32.90 & 822 & 1080.41 / 1083.11 & 0.54 \\
+6. 面朝下坡 & 0.90 & 4.0 & $-3^\circ$ & 822 & 723.77 / 723.93 & 28.49 & 826 & 1081.51 / 1082.48 & 6.78 \\
+7. 湿滑上坡 & 0.20 & 3.5 & $+5^\circ$ & 828 & 721.38 / 721.12 & 17.21 & 838 & 1081.04 / 1081.12 & 7.37 \\
+8. 湿滑下坡 & 0.20 & 3.5 & $-5^\circ$ & 823 & 722.25 / 722.24 & 30.96 & 823 & 1081.38 / 1081.32 & 20.26 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{参数扰动消融实验与泛化能力评估}
+
+为定量评估启发式补偿与三级局部适配机制的贡献，我们开展了系统的消融对照试验，结果如表~\ref{tab:ablation} 所示：
+\begin{itemize}
+    \item \textbf{单周（360°）广域泛化消融：} 在 $7\times 5\times 5 = 175$ 组摩擦-刚度-坡度组合网格上，关闭附加地面补偿的基线通过率为 $122/175$（69.7\%）；启用启发式坡度与摩擦补偿后，通过率跃升至 \textbf{175/175（100\%）}。进一步扩展至含网格间取样、低摩擦近水平面及独立随机序列在内的 6 个测试集共 688 次试验（覆盖 $\mu \in [0.15, 1.25]$，接触时间常数 $2\text{–}12\,\text{ms}$，坡度 $[-5^\circ, +5^\circ]$），全部 688 次试验均 100\% 通过。
+    \item \textbf{多周（720°/1080°）局部微调消融：} 从 8 种预设出发，分别对摩擦系数（$\pm 0.01$）、接触时间常数（$\pm 0.05\,\text{ms}$）和坡度（$\pm 0.05^\circ$）施加单因素微调（共 96 次）。关闭在线适配时，因高周数空翻对起跳与触地余量极其敏感，对照组仅通过 $7/96$（7.3\%）；开启三级在线局部适配后，通过率大幅提升至 \textbf{96/96（100\%）}。在同时扰动全部三个参数的 32 次低差异序列混合测试中，同样实现 \textbf{32/32（100\%）} 全部通过。
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{不同测试集与消融对照条件下的空翻控制通过率汇总}
+\label{tab:ablation}
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{动作类型} & \textbf{测试集与试验条件} & \textbf{关闭补偿/适配} & \textbf{开启启发式补偿/适配} & \textbf{通过率提升} \\
+\midrule
+\multirow{3}{*}{360° 单周} & 175 组地形参数组合网格 & 122 / 175 (69.7\%) & \textbf{175 / 175 (100\%)} & $+30.3\%$ \\
+ & 8 种应用预设 + 31 组单因素 & — & \textbf{39 / 39 (100\%)} & — \\
+ & 广域连续取样与低摩擦集（6 集总计） & — & \textbf{688 / 688 (100\%)} & — \\
+\midrule
+\multirow{2}{*}{720° 双周} & 8 种预设 + 9.5\,s 延长稳态检验 & — & \textbf{8 / 8 (100\%)} & — \\
+ & 48 次单参数局部扰动微调 & 4 / 48 (8.3\%) & \textbf{48 / 48 (100\%)} & $+91.7\%$ \\
+\midrule
+\multirow{2}{*}{1080° 三周} & 8 种预设 + 9.5\,s 延长稳态检验 & — & \textbf{8 / 8 (100\%)} & — \\
+ & 48 次单参数局部扰动微调 & 3 / 48 (6.3\%) & \textbf{48 / 48 (100\%)} & $+93.7\%$ \\
+\midrule
+720° + 1080° & 32 次三参数同时混合局部扰动 & — & \textbf{32 / 32 (100\%)} & — \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==================== 第七节 ====================
+\section{局限性说明与结论}
+
+\calloutbox{%
+\textbf{\color{AccentTeal} 仿真边界与工程声明：}
+本项目的全部验证均在理想刚体平面、理想全状态反馈与已知地面参数条件下完成，尚未计入真实硬件中的 IMU/编码器观测噪声、通信延迟、电机速度-力矩包络限制、减速器背隙、电池电压跌落、热保护及非结构化不平整地形。因此，软件\textbf{仅用于动力学仿真与算法研究，不连接任何实体机器人，亦不能直接用于推算真机空翻成功率}。
+}
+
+本文系统阐述并工程实现了基于启发式学习（Heuristic Learning）的宇树 G1 人形机器人 $360^\circ$、$720^\circ$ 与 $1080^\circ$ 后空翻模拟系统。遵循 OpenAI 翁家翌倡导的“以显式代码替代黑盒神经网络”技术路线，我们将经典力学先验（比角动量守恒、抛体运动学）、分层有限状态机、孤立物理状态前向试算以及阻尼最小二乘局部适配有机融合，在零神经网络参数条件下实现了高动态特技动作的 100\% 确定性通过与跨地形泛化。该实践表明，在具备高精度物理仿真器与清晰诊断指标的工程场景中，大语言模型驱动的启发式代码演化不仅是深度强化学习的有力补充，更是一条兼具高可解释性、低算力门槛与零遗忘特性的具身智能新路径。
+
+\vspace{4pt}
+\begin{thebibliography}{4}
+\small
+\bibitem{weng2026} Jiayi Weng. \textit{Beating Neural Nets with Code: Heuristic Learning Beyond Gradients}. OpenAI Research Blog / Technical Note, 2026.
+\bibitem{mujoco} E. Todorov, T. Erez, and Y. Tassa. MuJoCo: A physics engine for model-based control. In \textit{IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}, pp. 5026--5033, 2012.
+\bibitem{unitree} Unitree Robotics. \textit{Unitree G1 29-DoF MJCF Physical Model} (\texttt{unitree\_mujoco}). BSD-3-Clause License, GitHub Repository.
+\bibitem{repo} 朱华天, GPT-6.3 Astra. \textit{Heuristic Learning: Unitree G1 Humanoid Backflip Simulation}. GitHub Repository: \url{https://github.com/ZHT1235456/heuristic-learning}, 2026.
+\end{thebibliography}
+
+\end{document}
