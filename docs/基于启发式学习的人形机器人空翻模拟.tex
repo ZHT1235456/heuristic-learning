@@ -151,8 +151,8 @@
         通过版本控制与自动化测试集（24 组预设 + 688 次单周 + 128 次多周微调），\\
         确保新增地形或高周数能力时\textbf{绝不破坏已有动作}，最终固化为确定性、零权重的轻量级控制程序。
     };
-    \draw[dashedarrow, color=AccentTeal] (audit.south) |- (reg.west);
-    \draw[dashedarrow, color=AccentTeal] (sim.south) |- (reg.east);
+    \draw[dashedarrow, color=AccentTeal] (audit.south) -- (audit.south |- reg.north);
+    \draw[dashedarrow, color=AccentTeal] (sim.south) -- (sim.south |- reg.north);
 \end{tikzpicture}
 \caption{受 OpenAI 翁家翌启发的启发式学习（Heuristic Learning）无神经网络闭环演化流程图}
 \label{fig:hl_paradigm}
@@ -258,34 +258,34 @@
     \draw[arr] (p3) -- (p4);
     \draw[arr] (p4) -- (p5);
 
-    % Isolated Rollout Predictors (middle row)
-    \node[module=WarmOrange, below=1.05cm of $(p2.south)!0.5!(p3.south)$] (pred1) {
+    % Isolated Rollout Predictors (middle row - zero-crossing layout)
+    \node[module=WarmOrange, below=1.2cm of $(p1.south)!0.45!(p2.south)$, minimum width=5.3cm] (pred2) {
+        \textbf{\color{WarmOrange} 多周三级局部适配（\texttt{adapt}）}\\
+        (1) 72 组起跳探测排序 $\to$ (2) DLS 阻尼最小二乘展体\\
+        $\to$ (3) 触地缓冲探测（仅回传 \texttt{Trim} 从初值重积分）
+    };
+    \node[module=WarmOrange, below=1.2cm of $(p3.south)!0.55!(p4.south)$, minimum width=5.3cm] (pred1) {
         \textbf{\color{WarmOrange} 单周展体前向预测器（\texttt{predictor}）}\\
         质心 $v_z < 0$ 时复制状态至孤立 \texttt{MjData}\\
         最多 4 次试算，基于 $h_{\text{ankle}}$ 修正展体时机与踝角
     };
-    \node[module=WarmOrange, below=1.05cm of $(p4.south)!0.5!(p5.south)$] (pred2) {
-        \textbf{\color{WarmOrange} 多周三级局部适配（\texttt{adapt}）}\\
-        (1) 72 组起跳探测排序 $\to$ (2) DLS 阻尼最小二乘展体\\
-        $\to$ (3) 触地缓冲探测（仅回传修正量，从初值重积分）
-    };
 
-    % Connections to predictors
-    \draw[darr] (p3.south) -- ++(0,-0.32) -| (pred1.north);
-    \draw[darr] (pred1.east) -- ++(0.35,0) |- ($(p4.south)+( -0.25, -0.32)$) -- ($(p4.south)+(-0.25,0)$);
-    \draw[darr] (p2.south) -- ++(0,-0.5) -| (pred2.west);
-    \draw[darr] (pred2.north) -- ++(0,0.22) -| ($(p4.south)+(0.35,0)$);
-    \draw[darr] (pred2.north) -- ++(0,0.22) -| (p5.south);
+    % Clean zero-crossing connections
+    \draw[darr] (p2.south) -- node[left=2pt, font=\tiny, color=WarmOrange] {蹬伸末段触发} (p2.south |- pred2.north);
+    \draw[darr] (p3.south) -- node[right=2pt, font=\tiny, color=WarmOrange] {$v_z<0$ 拷贝状态} (p3.south |- pred1.north);
+    \draw[darr, color=AccentTeal] (p4.south |- pred1.north) -- node[right=2pt, font=\tiny, color=AccentTeal] {修正展体与踝角} (p4.south);
 
-    % Bottom physical layer
+    % Bottom physical layer (perfectly centered under p1..p5)
     \node[rectangle, rounded corners=4pt, draw=PrimaryBlue, fill=LightBlue, thick,
-          below=0.7cm of $(pred1.south)!0.5!(pred2.south)$, minimum width=14.6cm, minimum height=0.8cm, align=center] (mj) {
+          anchor=north, minimum width=14.6cm, minimum height=0.82cm, align=center] (mj)
+          at ($(p3.south |- pred1.south)+(0,-0.85cm)$) {
         \textbf{\color{PrimaryBlue} 底层物理执行与审计层：}
         \texttt{MotorBank} 29 关节 PD 力矩限幅 $\longrightarrow$ MuJoCo 4.2.0 RK4（1\,ms）$\longrightarrow$ \texttt{audit.ts} 空中净转角、抛物线与角动量守恒核验
     };
 
-    \draw[arr, color=PrimaryBlue] (pred1.south) -- (pred1.south |- mj.north);
-    \draw[arr, color=PrimaryBlue] (pred2.south) -- (pred2.south |- mj.north);
+    \draw[arr, color=PrimaryBlue] (pred2.south) -- node[right=2pt, font=\tiny, color=PrimaryBlue] {返回 \texttt{Trim} 重积分} (pred2.south |- mj.north);
+    \draw[arr, color=PrimaryBlue] (pred1.south) -- node[right=2pt, font=\tiny, color=PrimaryBlue] {孤立 \texttt{MjData} 试算} (pred1.south |- mj.north);
+    \draw[arr, color=DeepPurple] (p5.south) -- node[right=2pt, font=\tiny, color=DeepPurple, pos=0.72] {稳态审计} (p5.south |- mj.north);
 
     % Swimlane background labels
     \begin{pgfonlayer}{background}
@@ -536,12 +536,11 @@ $1080^\circ$ 三周后空翻代表了宇树 G1 在现有 $\pm 139\,\text{N}\cdot
 本文系统阐述并工程实现了基于启发式学习（Heuristic Learning）的宇树 G1 人形机器人 $360^\circ$、$720^\circ$ 与 $1080^\circ$ 后空翻模拟系统。遵循 OpenAI 翁家翌倡导的“以显式代码替代黑盒神经网络”技术路线，我们将经典力学先验（比角动量守恒、抛体运动学）、分层有限状态机、孤立物理状态前向试算以及阻尼最小二乘局部适配有机融合，在零神经网络参数条件下实现了高动态特技动作的 100\% 确定性通过与跨地形泛化。该实践表明，在具备高精度物理仿真器与清晰诊断指标的工程场景中，大语言模型驱动的启发式代码演化不仅是深度强化学习的有力补充，更是一条兼具高可解释性、低算力门槛与零遗忘特性的具身智能新路径。
 
 \vspace{4pt}
-\begin{thebibliography}{4}
+\begin{thebibliography}{3}
 \small
 \bibitem{weng2026} Jiayi Weng. \textit{Beating Neural Nets with Code: Heuristic Learning Beyond Gradients}. OpenAI Research Blog / Technical Note, 2026.
 \bibitem{mujoco} E. Todorov, T. Erez, and Y. Tassa. MuJoCo: A physics engine for model-based control. In \textit{IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}, pp. 5026--5033, 2012.
 \bibitem{unitree} Unitree Robotics. \textit{Unitree G1 29-DoF MJCF Physical Model} (\texttt{unitree\_mujoco}). BSD-3-Clause License, GitHub Repository.
-\bibitem{repo} 朱华天, GPT-6.3 Astra. \textit{Heuristic Learning: Unitree G1 Humanoid Backflip Simulation}. GitHub Repository: \url{https://github.com/ZHT1235456/heuristic-learning}, 2026.
 \end{thebibliography}
 
 \end{document}
