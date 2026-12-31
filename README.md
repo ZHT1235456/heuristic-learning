@@ -27,37 +27,57 @@
 
 ## 2. 多类型空翻全过程可视化
 
-### 2.1 单周后空翻（360°）
+### 2.1 单周后空翻（360° · 6 阶段序列）
 
 单周动作延续原版运动学口径，膝关节限幅 $\pm 120\,\text{N}\cdot\text{m}$。在标准平台上纯腾空 $629\,\text{ms}$，质心最高点 $1.157\,\text{m}$，越过顶点后由孤立状态前向预测器在第 $409\,\text{ms}$ 精准触发展体，全过程躯干净转角 $359.36^\circ$。
 
-| 1. 蓄力与爆发蹬伸 | 2. 空中倒立团身 | 3. 前向预测展体对准 | 4. 双足缓冲与站稳 |
-| :---: | :---: | :---: | :---: |
-| ![360° 起跳](docs/images/flip360_1_load.png) | ![360° 空中倒立](docs/images/flip360_2_tuck.png) | ![360° 展体](docs/images/flip360_3_open.png) | ![360° 落地恢复](docs/images/flip360_4_land.png) |
+| 1. 下蹲蓄力与后摆臂 | 2. 爆发蹬伸起跳 | 3. 空中倒立团身 |
+| :---: | :---: | :---: |
+| ![360° 下蹲蓄力](docs/images/flip360_0_crouch.png) | ![360° 起跳](docs/images/flip360_1_load.png) | ![360° 空中倒立](docs/images/flip360_2_tuck.png) |
+| **4. 前向预测展体对准** | **5. 双足触地柔性缓冲** | **6. 稳态直立站稳** |
+| ![360° 展体](docs/images/flip360_3_open.png) | ![360° 触地缓冲](docs/images/flip360_4_absorb.png) | ![360° 稳态站立](docs/images/flip360_5_stand.png) |
 
-### 2.2 双周后空翻（720°）
+### 2.2 双周后空翻（720° · 9 阶段序列）
 
 双周动作采用单次蹬地、单次连续飞行方案，膝关节采用宇树模型 $\pm 139\,\text{N}\cdot\text{m}$ 限幅。在标准平台上纯腾空 $822\,\text{ms}$，质心峰值高度 $1.545\,\text{m}$，离地第 $473\,\text{ms}$ 与 $818\,\text{ms}$ 依次完成两周，末圈足底净空 $13.80\,\text{mm}$，骨盆 / 躯干纯空中净转角达 $721.43^\circ / 722.71^\circ$，着地零回弹。
 
-| 1. 高能蹬伸离地 | 2. 第一周倒立翻转 | 3. 第二周紧致团身 | 4. 无回弹缓冲站稳 |
-| :---: | :---: | :---: | :---: |
-| ![720° 离地](docs/images/flip720_1_launch.png) | ![720° 第一周](docs/images/flip720_2_turn1.png) | ![720° 第二周](docs/images/flip720_3_turn2.png) | ![720° 着地](docs/images/flip720_4_land.png) |
+| 1. 深蹲后摆高能蓄势 | 2. 高能蹬伸离地 | 3. 第一周空中倒立 |
+| :---: | :---: | :---: |
+| ![720° 深蹲蓄势](docs/images/flip720_0_crouch.png) | ![720° 离地](docs/images/flip720_1_launch.png) | ![720° 第一周倒立](docs/images/flip720_2_turn1.png) |
+| **4. 第一周完成（+473 ms）** | **5. 第二周紧致团身加速** | **6. 第二周高速倒立（≈540°）** |
+| ![720° 第一周完成](docs/images/flip720_2b_turn1end.png) | ![720° 第二周团身](docs/images/flip720_3_turn2.png) | ![720° 第二周倒立](docs/images/flip720_3b_turn2inv.png) |
+| **7. 双周达成与展体对地（+818 ms）** | **8. 无回弹深屈缓冲** | **9. 姿态回正站稳** |
+| ![720° 展体对地](docs/images/flip720_3c_preland.png) | ![720° 缓冲](docs/images/flip720_4_absorb.png) | ![720° 站稳](docs/images/flip720_5_stand.png) |
 
-### 2.3 三周后空翻（1080°）
+### 2.3 三周后空翻（1080° · 12 阶段序列）
 
 三周动作在单次连续腾空（$823\,\text{ms}$）内结合髋侧摆/偏航与肩部偏航三维紧致团身，依次于离地第 $328\,\text{ms}$、$561\,\text{ms}$ 与 $821\,\text{ms}$ 突破三周，末圈足底净空 $4.89\,\text{mm}$，纯空中骨盆 / 躯干净转角达 $1080.98^\circ / 1084.39^\circ$。
 
-| 1. 极限爆发起跳 | 2. 第一周高速翻转 | 3. 第二周顶点团身 | 4. 第三周收尾与着地 |
-| :---: | :---: | :---: | :---: |
-| ![1080° 起跳](docs/images/flip1080_1_launch.png) | ![1080° 第一周](docs/images/flip1080_2_turn1.png) | ![1080° 第二周](docs/images/flip1080_3_turn2.png) | ![1080° 落地](docs/images/flip1080_5_land.png) |
+| 1. 极限深蹲后摆蓄势 | 2. 极限爆发蹬伸离地 | 3. 第一周快速倒立 |
+| :---: | :---: | :---: |
+| ![1080° 深蹲](docs/images/flip1080_0_crouch.png) | ![1080° 起跳](docs/images/flip1080_1_launch.png) | ![1080° 第一周倒立](docs/images/flip1080_2_turn1.png) |
+| **4. 第一周破周（+328 ms）** | **5. 第二周顶点紧致团身** | **6. 第二周破周（+561 ms）** |
+| ![1080° 第一周破周](docs/images/flip1080_2b_turn1end.png) | ![1080° 第二周团身](docs/images/flip1080_3_turn2.png) | ![1080° 第二周破周](docs/images/flip1080_3b_turn2end.png) |
+| **7. 第三周高速倒立翻腾** | **8. 第三周后段高速下落** | **9. 三周破周对地（+821 ms）** |
+| ![1080° 第三周倒立](docs/images/flip1080_4_turn3.png) | ![1080° 第三周下落](docs/images/flip1080_4b_turn3late.png) | ![1080° 三周破周](docs/images/flip1080_4c_preland.png) |
+| **10. 无回弹触地缓冲** | **11. 伸膝与躯干回正** | **12. 三周后稳态直立** |
+| ![1080° 缓冲](docs/images/flip1080_5_absorb.png) | ![1080° 恢复](docs/images/flip1080_5b_recover.png) | ![1080° 站稳](docs/images/flip1080_6_stand.png) |
 
 ### 2.4 复杂地形泛化与实时物理遥测
 
-系统内置 8 种涵盖低摩擦、软接触与大坡度的预设地面，并在软件内按 `/` 键提供实时实测遥测报告：
+系统内置 8 种涵盖硬质、低摩擦、软接触与大坡度的预设地面，并在软件内按 `/` 键提供实时实测遥测报告：
 
-| 湿滑上坡 +5°（μ=0.20 · 1080°） | 湿滑下坡 −5°（μ=0.20 · 720°） | 弹性软垫侧视图（7 ms · 360°） | 实时物理遥测面板（快捷键 `/`） |
-| :---: | :---: | :---: | :---: |
-| ![湿滑上坡](docs/images/terrain_uphill_1080.png) | ![湿滑下坡](docs/images/terrain_downhill_720.png) | ![弹性软垫](docs/images/terrain_softmat_side.png) | ![遥测面板](docs/images/ui_telemetry_1080.png) |
+| 硬质地面（2.5 ms · 1080°） | 低摩擦地面（μ=0.32 · 720°） | 弹性软垫侧视（7 ms · 360°） |
+| :---: | :---: | :---: |
+| ![硬质地面](docs/images/terrain_hard_1080.png) | ![低摩擦地面](docs/images/terrain_lowfric_720.png) | ![弹性软垫](docs/images/terrain_softmat_side.png) |
+| **面朝上坡 +3°（μ=0.90 · 360°）** | **湿滑上坡 +5°（μ=0.20 · 1080°）** | **湿滑下坡 −5°（μ=0.20 · 720°）** |
+| ![面朝上坡](docs/images/terrain_slope3_360.png) | ![湿滑上坡](docs/images/terrain_uphill_1080.png) | ![湿滑下坡](docs/images/terrain_downhill_720.png) |
+
+<p align="center">
+  <img src="docs/images/ui_telemetry_1080.png" alt="实时物理遥测面板（快捷键 /）" width="76%" />
+  <br />
+  <sub>应用内按 <code>/</code> 键调出的 1080° 实时物理审计与各圈耗时/足底净空遥测面板</sub>
+</p>
 
 ---
 

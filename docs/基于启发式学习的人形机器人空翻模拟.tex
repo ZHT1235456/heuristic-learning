@@ -326,114 +326,228 @@ h_{\text{ankle}} = \frac{H_{\text{com}}}{m} + \Delta z \cdot v_x - \Delta x \cdo
 
 本节通过高分辨率逐帧截图与质心轨迹可视化，系统展示宇树 G1 在标准平台及极端复杂地形下完成 $360^\circ$、$720^\circ$ 与 $1080^\circ$ 后空翻的全过程动力学特征。
 
-\subsection{360° 单周后空翻全过程}
+\subsection{360° 单周后空翻全过程（6 阶段序列）}
 
-如图~\ref{fig:flip360} 所示，在标准平台（$\mu = 1.25$，接触时间常数 $3.5\,\text{ms}$，坡度 $0^\circ$）上，机器人先下蹲蓄力并向前上方摆臂产生爆发性蹬伸（图~\ref{fig:f360_1}）；离地后迅速收拢双腿完成空中倒立翻腾，质心最高点达 $1.157\,\text{m}$，纯腾空时长 $629\,\text{ms}$（图~\ref{fig:f360_2}）；越过最高点后，前向预测器在离地第 $409\,\text{ms}$ 精准触发展体，双腿沿预期落脚点舒展对准地面（图~\ref{fig:f360_3}）；触地后膝踝柔性缓冲并迅速恢复直立，全过程躯干净转角 $359.36^\circ$，末态俯仰误差仅 $0.864^\circ$（图~\ref{fig:f360_4}）。
+如图~\ref{fig:flip360} 所示，在标准平台（$\mu = 1.25$，接触时间常数 $3.5\,\text{ms}$，坡度 $0^\circ$）上，机器人完整经历了 6 个典型力学阶段：先下蹲蓄力并向后摆臂（图~\ref{fig:f360_0}），随即爆发性蹬伸离地（图~\ref{fig:f360_1}）；腾空后迅速屈髋屈膝完成空中倒立翻腾，质心最高点达 $1.157\,\text{m}$，纯腾空时长 $629\,\text{ms}$（图~\ref{fig:f360_2}）；越过最高点后，前向预测器在离地第 $409\,\text{ms}$ 精准触发展体对准地面（图~\ref{fig:f360_3}）；触地瞬间由膝踝柔性吸收冲击（图~\ref{fig:f360_4}），并平稳伸膝收敛至最终直立站稳状态（图~\ref{fig:f360_5}），全过程躯干净转角 $359.36^\circ$，末态俯仰误差仅 $0.864^\circ$。
 
 \begin{figure}[htbp]
 \centering
-\begin{subfigure}[b]{0.485\textwidth}
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip360_0_crouch.png}
+    \caption{下蹲蓄力与后摆臂（\texttt{load}）}
+    \label{fig:f360_0}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{images/flip360_1_load.png}
-    \caption{蓄力爆发蹬伸与摆臂起跳（\texttt{push $\to$ launch}）}
+    \caption{爆发蹬伸起跳（\texttt{push $\to$ launch}）}
     \label{fig:f360_1}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.485\textwidth}
+\begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{images/flip360_2_tuck.png}
-    \caption{空中倒立团身与质心抛物线顶点（\texttt{tuck}）}
+    \caption{空中倒立团身与顶点（\texttt{tuck}）}
     \label{fig:f360_2}
 \end{subfigure}
 
-\vspace{5pt}
-\begin{subfigure}[b]{0.485\textwidth}
+\vspace{4pt}
+\begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{images/flip360_3_open.png}
-    \caption{前向预测触发展体与足掌对准（\texttt{open}）}
+    \caption{预测展体与足掌对准（\texttt{open}）}
     \label{fig:f360_3}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.485\textwidth}
-    \includegraphics[width=\textwidth]{images/flip360_4_land.png}
-    \caption{双足全接触缓冲与稳态站立恢复（\texttt{absorb $\to$ stand}）}
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip360_4_absorb.png}
+    \caption{双足触地柔性缓冲（\texttt{absorb}）}
     \label{fig:f360_4}
 \end{subfigure}
-\caption{宇树 G1 在标准平台上执行 360° 单周后空翻的关键阶段序列}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip360_5_stand.png}
+    \caption{稳态直立站稳恢复（\texttt{stand}）}
+    \label{fig:f360_5}
+\end{subfigure}
+\caption{宇树 G1 在标准平台上执行 360° 单周后空翻的完整 6 阶段序列}
 \label{fig:flip360}
 \end{figure}
 
-\subsection{720° 双周后空翻全过程}
+\subsection{720° 双周后空翻全过程（9 阶段序列）}
 
-双周后空翻要求在单次起跳中获得显著更高的竖直初速度与后翻角动量。如图~\ref{fig:flip720} 所示，标准平台上机器人于第 $1136\,\text{ms}$ 离地（图~\ref{fig:f720_1}），质心腾空高度跃升至 $1.545\,\text{m}$，纯腾空时长达 $822\,\text{ms}$。离地后第 $473\,\text{ms}$ 完成第一周完整翻转，此时足底距地仍高达 $1262.1\,\text{mm}$（图~\ref{fig:f720_2}）；随后在紧致团身姿态下高速完成第二周翻转（图~\ref{fig:f720_3}），于离地第 $818\,\text{ms}$（触地前 $4\,\text{ms}$）达成双周目标，足底净空 $13.80\,\text{mm}$；最终于第 $1958\,\text{ms}$ 稳健着地缓冲（图~\ref{fig:f720_4}），期间骨盆与躯干纯空中净转角分别达 $721.43^\circ$ 与 $722.71^\circ$，无任何落地回弹（\texttt{reboundMs = 0}）。
+双周后空翻要求在单次起跳中获得显著更高的竖直初速度与后翻角动量。如图~\ref{fig:flip720} 所示，为清晰呈现两周连续翻转的姿态演化，我们以 9 帧密集序列记录其完整过程：机器人先深蹲并高举双臂向后蓄势（图~\ref{fig:f720_0}），于第 $1136\,\text{ms}$ 爆发离地（图~\ref{fig:f720_1}），质心腾空高度跃升至 $1.545\,\text{m}$，纯腾空时长达 $822\,\text{ms}$；随后经第一周倒立团身（图~\ref{fig:f720_2}）于离地第 $473\,\text{ms}$ 完成第一周翻转，此时足底距地仍高达 $1262.1\,\text{mm}$（图~\ref{fig:f720_2b}）；继而在空中保持紧凑姿态进入第二周高速翻腾与倒立（图~\ref{fig:f720_3}、\ref{fig:f720_3b}），并于离地第 $818\,\text{ms}$（触地前 $4\,\text{ms}$）完成双周并展体对准地面，足底净空 $13.80\,\text{mm}$（图~\ref{fig:f720_3c}）；最终于第 $1958\,\text{ms}$ 无回弹深屈缓冲（图~\ref{fig:f720_4}）并稳健站起（图~\ref{fig:f720_5}），纯空中骨盆与躯干净转角分别达 $721.43^\circ$ 与 $722.71^\circ$。
 
 \begin{figure}[htbp]
 \centering
-\begin{subfigure}[b]{0.485\textwidth}
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip720_0_crouch.png}
+    \caption{深蹲后摆高能蓄势（\texttt{load}）}
+    \label{fig:f720_0}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{images/flip720_1_launch.png}
-    \caption{高能蹬伸离地瞬间（$t \approx 1152\,\text{ms}$）}
+    \caption{高能蹬伸离地瞬间（$1152\,\text{ms}$）}
     \label{fig:f720_1}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.485\textwidth}
+\begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{images/flip720_2_turn1.png}
-    \caption{第一周高速倒立翻转与紧致收腿}
+    \caption{第一周空中倒立收腿}
     \label{fig:f720_2}
 \end{subfigure}
 
-\vspace{5pt}
-\begin{subfigure}[b]{0.485\textwidth}
+\vspace{3pt}
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip720_2b_turn1end.png}
+    \caption{第一周完成（$+473\,\text{ms}$，$1.26\,\text{m}$）}
+    \label{fig:f720_2b}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{images/flip720_3_turn2.png}
-    \caption{第二周空中持续旋转与髋偏航耦合}
+    \caption{第二周紧致团身加速}
     \label{fig:f720_3}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.485\textwidth}
-    \includegraphics[width=\textwidth]{images/flip720_4_land.png}
-    \caption{无回弹着地缓冲与姿态回正恢复}
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip720_3b_turn2inv.png}
+    \caption{第二周高速倒立（$\approx 540^\circ$）}
+    \label{fig:f720_3b}
+\end{subfigure}
+
+\vspace{3pt}
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip720_3c_preland.png}
+    \caption{双周达成与展体对地（$+818\,\text{ms}$）}
+    \label{fig:f720_3c}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip720_4_absorb.png}
+    \caption{无回弹着地深屈缓冲（\texttt{absorb}）}
     \label{fig:f720_4}
 \end{subfigure}
-\caption{宇树 G1 在标准平台上执行 720° 双周后空翻的关键阶段序列}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip720_5_stand.png}
+    \caption{姿态回正与稳态站立（\texttt{stand}）}
+    \label{fig:f720_5}
+\end{subfigure}
+\caption{宇树 G1 在标准平台上执行 720° 双周后空翻的完整 9 阶段序列}
 \label{fig:flip720}
 \end{figure}
 
-\subsection{1080° 三周后空翻全过程}
+\subsection{1080° 三周后空翻全过程（12 阶段序列）}
 
-$1080^\circ$ 三周后空翻代表了宇树 G1 在现有 $\pm 139\,\text{N}\cdot\text{m}$ 膝关节力矩上限下的动力学极限。如图~\ref{fig:flip1080} 所示，标准平台上机器人纯腾空时长 $823\,\text{ms}$，质心峰值高度 $1.545\,\text{m}$。通过极限紧凑团身与髋肩三维偏航协调（图~\ref{fig:f1080_2}、\ref{fig:f1080_3}），机器人在离地后第 $328\,\text{ms}$、$561\,\text{ms}$ 与 $821\,\text{ms}$ 依次突破第一、二、三周，对应足底净空分别为 $1269.7\,\text{mm}$、$1453.7\,\text{mm}$ 与 $4.89\,\text{mm}$（图~\ref{fig:f1080_4}）。最终纯空中骨盆净转角 $1080.98^\circ$、躯干净转角 $1084.39^\circ$，着地后两踝中点前后总位移仅 $20.3\,\text{mm}$，迅速收敛至稳定直立状态。
+$1080^\circ$ 三周后空翻代表了宇树 G1 在现有 $\pm 139\,\text{N}\cdot\text{m}$ 膝关节力矩上限下的动力学极限。为逐圈完整还原其超高速三周翻腾细节，图~\ref{fig:flip1080} 给出了 12 帧全景动作序列：机器人先极限深蹲蓄势（图~\ref{fig:f1080_0}）并爆发离地（图~\ref{fig:f1080_1}），纯腾空时长 $823\,\text{ms}$，质心峰值高度 $1.545\,\text{m}$；借助极限紧凑团身与髋肩三维偏航协调，机器人在离地后第 $328\,\text{ms}$ 完成第一周（图~\ref{fig:f1080_2}、\ref{fig:f1080_2b}，净空 $1269.7\,\text{mm}$），第 $561\,\text{ms}$ 在抛物线顶点附近完成第二周（图~\ref{fig:f1080_3}、\ref{fig:f1080_3b}，净空 $1453.7\,\text{mm}$），随即在下落段高速完成第三周翻转并于离地第 $821\,\text{ms}$ 精准对地收尾（图~\ref{fig:f1080_4}–\ref{fig:f1080_4c}，末圈净空 $4.89\,\text{mm}$）；最终经触地卸能缓冲（图~\ref{fig:f1080_5}）与伸膝姿态恢复（图~\ref{fig:f1080_5b}），稳态直立站稳（图~\ref{fig:f1080_6}）。全过程纯空中骨盆净转角 $1080.98^\circ$、躯干净转角 $1084.39^\circ$，着地后两踝中点前后总位移仅 $20.3\,\text{mm}$。
 
 \begin{figure}[htbp]
 \centering
-\begin{subfigure}[b]{0.485\textwidth}
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip1080_0_crouch.png}
+    \caption{极限深蹲后摆蓄势（\texttt{load}）}
+    \label{fig:f1080_0}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{images/flip1080_1_launch.png}
-    \caption{极限蹬伸起跳（$t \approx 1152\,\text{ms}$）}
+    \caption{极限爆发蹬伸离地（$1152\,\text{ms}$）}
     \label{fig:f1080_1}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.485\textwidth}
+\begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{images/flip1080_2_turn1.png}
-    \caption{第一周快速倒立（离地第 328\,ms 破周）}
+    \caption{第一周快速倒立（$\approx 180^\circ$）}
     \label{fig:f1080_2}
 \end{subfigure}
 
-\vspace{5pt}
-\begin{subfigure}[b]{0.485\textwidth}
+\vspace{3pt}
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip1080_2b_turn1end.png}
+    \caption{第一周破周（$+328\,\text{ms}$，$1.27\,\text{m}$）}
+    \label{fig:f1080_2b}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{images/flip1080_3_turn2.png}
-    \caption{第二周顶点紧致团身（髋肩偏航协同）}
+    \caption{第二周顶点紧致团身}
     \label{fig:f1080_3}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.485\textwidth}
-    \includegraphics[width=\textwidth]{images/flip1080_5_land.png}
-    \caption{完成第三周后精准触地缓冲与站稳}
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip1080_3b_turn2end.png}
+    \caption{第二周破周（$+561\,\text{ms}$，$1.45\,\text{m}$）}
+    \label{fig:f1080_3b}
+\end{subfigure}
+
+\vspace{3pt}
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip1080_4_turn3.png}
+    \caption{第三周高速倒立翻腾}
     \label{fig:f1080_4}
 \end{subfigure}
-\caption{宇树 G1 在标准平台上执行 1080° 三周后空翻的关键阶段序列}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip1080_4b_turn3late.png}
+    \caption{第三周后段高速下落}
+    \label{fig:f1080_4b}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip1080_4c_preland.png}
+    \caption{三周破周对地（$+821\,\text{ms}$，$4.9\,\text{mm}$）}
+    \label{fig:f1080_4c}
+\end{subfigure}
+
+\vspace{3pt}
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip1080_5_absorb.png}
+    \caption{无回弹触地缓冲（\texttt{absorb}）}
+    \label{fig:f1080_5}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip1080_5b_recover.png}
+    \caption{伸膝与躯干回正（\texttt{recover}）}
+    \label{fig:f1080_5b}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/flip1080_6_stand.png}
+    \caption{三周后稳态直立（\texttt{stand}）}
+    \label{fig:f1080_6}
+\end{subfigure}
+\caption{宇树 G1 在标准平台上执行 1080° 三周后空翻的完整 12 阶段序列}
 \label{fig:flip1080}
 \end{figure}
 
 \subsection{复杂地形与多视角泛化演示}
 
-除标准水平平台外，系统内置 8 种物理差异显著的预设地面，覆盖低摩擦（$\mu=0.20\text{–}0.32$）、软接触（接触时间常数 $7\,\text{ms}$）与大坡度（$\pm 3^\circ, \pm 5^\circ$）。图~\ref{fig:terrains} 展示了湿滑上坡 $5^\circ$（$\mu=0.20$）上的 $1080^\circ$ 空翻、湿滑下坡 $5^\circ$（$\mu=0.20$）上的 $720^\circ$ 空翻以及弹性软垫上 $360^\circ$ 空翻的矢状面正侧视角。在低抓地力斜面上，控制器自动抑制蹬地滑移并调整落脚角度，使机器人在整个腾空与着地过程中保持高度鲁棒性。
+除标准水平平台外，系统内置 8 种物理差异显著的预设地面，覆盖硬质接触（$2.5\,\text{ms}$）、低摩擦（$\mu=0.20\text{–}0.32$）、柔性软垫（$7\,\text{ms}$）与大坡度（$\pm 3^\circ, \pm 5^\circ$）。图~\ref{fig:terrains} 集中展示了 6 种典型复杂地形下的空翻实况。在低抓地力斜面与高压缩软垫上，控制器自动抑制蹬地滑移并调节展体落脚姿态，在全地形范围内均保持高度鲁棒性。
 
 \begin{figure}[htbp]
 \centering
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/terrain_hard_1080.png}
+    \caption{硬质地面（$2.5\,\text{ms}$）1080°}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/terrain_lowfric_720.png}
+    \caption{低摩擦地面（$\mu=0.32$）720°}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/terrain_softmat_side.png}
+    \caption{弹性软垫（$7\,\text{ms}$）360° 侧视}
+\end{subfigure}
+
+\vspace{4pt}
+\begin{subfigure}[b]{0.32\textwidth}
+    \includegraphics[width=\textwidth]{images/terrain_slope3_360.png}
+    \caption{面朝上坡 $+3^\circ$（$\mu=0.90$）360°}
+\end{subfigure}
+\hfill
 \begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{images/terrain_uphill_1080.png}
     \caption{湿滑上坡 $+5^\circ$（$\mu=0.20$）1080°}
@@ -443,12 +557,7 @@ $1080^\circ$ 三周后空翻代表了宇树 G1 在现有 $\pm 139\,\text{N}\cdot
     \includegraphics[width=\textwidth]{images/terrain_downhill_720.png}
     \caption{湿滑下坡 $-5^\circ$（$\mu=0.20$）720°}
 \end{subfigure}
-\hfill
-\begin{subfigure}[b]{0.32\textwidth}
-    \includegraphics[width=\textwidth]{images/terrain_softmat_side.png}
-    \caption{弹性软垫（$7\,\text{ms}$）360° 侧视图}
-\end{subfigure}
-\caption{复杂预设地面条件（湿滑上下坡与弹性软垫）下的空翻仿真截图}
+\caption{6 种复杂预设地面条件（硬质、低摩擦、软垫及多坡度斜面）下的空翻仿真截图}
 \label{fig:terrains}
 \end{figure}
 
