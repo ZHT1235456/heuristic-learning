@@ -2,10 +2,11 @@
 \documentclass[10.5pt,a4paper]{ctexart}
 
 % ==================== 页面与版式设置 ====================
-\usepackage[top=2.0cm, bottom=2.0cm, left=2.0cm, right=2.0cm]{geometry}
+\usepackage[top=1.75cm, bottom=1.75cm, left=1.85cm, right=1.85cm]{geometry}
 \usepackage{amsmath, amssymb, amsfonts}
 \usepackage{graphicx}
 \usepackage{subcaption}
+\usepackage{float}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{array}
@@ -17,6 +18,17 @@
 \usepackage{fancyhdr}
 \usepackage{titlesec}
 \usepackage{hyperref}
+
+% ==================== 浮动体与图注紧凑控制 ====================
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.92}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\captionsetup{skip=3pt, font=small}
+\captionsetup[subfigure]{skip=1.5pt, font=footnotesize}
 
 % ==================== 配色方案 ====================
 \definecolor{PrimaryBlue}{HTML}{1B4F72}
@@ -51,13 +63,13 @@
 % ==================== 章节标题美化 ====================
 \titleformat{\section}{\large\bfseries\color{PrimaryBlue}}{\thesection}{0.8em}{}[\titlerule]
 \titleformat{\subsection}{\normalsize\bfseries\color{AccentTeal}}{\thesubsection}{0.6em}{}
-\titlespacing*{\section}{0pt}{10pt}{5pt}
-\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2.5pt}
 
 \setlength{\parindent}{2em}
-\setlength{\parskip}{2.5pt}
-\setlist[itemize]{leftmargin=2em, itemsep=1pt, topsep=2pt}
-\setlist[enumerate]{leftmargin=2em, itemsep=1pt, topsep=2pt}
+\setlength{\parskip}{1.5pt}
+\setlist[itemize]{leftmargin=2em, itemsep=0.5pt, topsep=1.5pt}
+\setlist[enumerate]{leftmargin=2em, itemsep=0.5pt, topsep=1.5pt}
 
 % ==================== 摘要盒与提示框样式（纯原生，零额外宏包依赖） ====================
 \newcommand{\abstractbox}[1]{%
@@ -323,17 +335,17 @@ h_{\text{ankle}} = \frac{H_{\text{com}}}{m} + \Delta z \cdot v_x - \Delta x \cdo
 
 \begin{figure}[htbp]
 \centering
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.31\textwidth}
     \includegraphics[width=\textwidth]{images/flip360_1_load.png}
     \caption{爆发蹬伸起跳（\texttt{push $\to$ launch}）}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.31\textwidth}
     \includegraphics[width=\textwidth]{images/flip360_2_tuck.png}
     \caption{空中倒立团身与顶点（\texttt{tuck}）}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.31\textwidth}
     \includegraphics[width=\textwidth]{images/flip360_4_absorb.png}
     \caption{预测展体后触地缓冲（\texttt{absorb}）}
 \end{subfigure}
@@ -347,33 +359,33 @@ h_{\text{ankle}} = \frac{H_{\text{com}}}{m} + \Delta z \cdot v_x - \Delta x \cdo
 
 \begin{figure}[htbp]
 \centering
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip720_0_crouch.png}
     \caption{深蹲后摆高能蓄势（\texttt{load}）}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip720_1_launch.png}
     \caption{高能蹬伸离地瞬间（$1152\,\text{ms}$）}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip720_2_turn1.png}
     \caption{第一周空中倒立收腿}
 \end{subfigure}
 
-\vspace{3pt}
-\begin{subfigure}[b]{0.32\textwidth}
+\vspace{2pt}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip720_3_turn2.png}
     \caption{第二周紧致团身加速}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip720_4_absorb.png}
     \caption{无回弹着地深屈缓冲（\texttt{absorb}）}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip720_5_stand.png}
     \caption{姿态回正与稳态站立（\texttt{stand}）}
 \end{subfigure}
@@ -387,49 +399,49 @@ h_{\text{ankle}} = \frac{H_{\text{com}}}{m} + \Delta z \cdot v_x - \Delta x \cdo
 
 \begin{figure}[htbp]
 \centering
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1080_0_crouch.png}
     \caption{极限深蹲后摆蓄势（\texttt{load}）}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1080_1_launch.png}
     \caption{极限爆发蹬伸离地（$1152\,\text{ms}$）}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1080_2_turn1.png}
     \caption{第一周快速倒立（$\approx 180^\circ$）}
 \end{subfigure}
 
-\vspace{3pt}
-\begin{subfigure}[b]{0.32\textwidth}
+\vspace{2pt}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1080_2b_turn1end.png}
     \caption{第一周完成（$+328\,\text{ms}$，$1.27\,\text{m}$）}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1080_3_turn2.png}
     \caption{第二周顶点紧致团身}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1080_3b_turn2end.png}
     \caption{第二周完成（$+561\,\text{ms}$，$1.45\,\text{m}$）}
 \end{subfigure}
 
-\vspace{3pt}
-\begin{subfigure}[b]{0.32\textwidth}
+\vspace{2pt}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1080_4_turn3.png}
     \caption{第三周高速倒立翻腾}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1080_5_absorb.png}
     \caption{无回弹触地缓冲（\texttt{absorb}）}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1080_6_stand.png}
     \caption{三周后稳态直立（\texttt{stand}）}
 \end{subfigure}
@@ -443,65 +455,65 @@ $1440^\circ$ 四周后空翻进一步将无模仿对象控制推向宇树 G1 模
 
 \begin{figure}[htbp]
 \centering
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1440_01_launch.png}
     \caption{单次起跳离地（$0\,\text{ms}$）}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1440_02_t1inv.png}
     \caption{第一周高速倒立}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1440_03_t1end.png}
     \caption{第一周完成（$+273\,\text{ms}$，$1.22\,\text{m}$）}
 \end{subfigure}
 
-\vspace{3pt}
-\begin{subfigure}[b]{0.32\textwidth}
+\vspace{2pt}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1440_04_t2inv.png}
     \caption{第二周极限展髋团身}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1440_05_t2end.png}
     \caption{第二周完成（$+457\,\text{ms}$，$1.56\,\text{m}$）}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1440_06_t3inv.png}
     \caption{第三周高速倒立翻腾}
 \end{subfigure}
 
-\vspace{3pt}
-\begin{subfigure}[b]{0.32\textwidth}
+\vspace{2pt}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1440_07_t3end.png}
     \caption{第三周完成（$+636\,\text{ms}$，$1.32\,\text{m}$）}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1440_08_t4inv.png}
     \caption{第四周超高速下落旋转}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1440_09_t4end.png}
     \caption{四周完成对地（$+840\,\text{ms}$，$3.12\,\text{mm}$）}
 \end{subfigure}
 
-\vspace{3pt}
-\begin{subfigure}[b]{0.32\textwidth}
+\vspace{2pt}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1440_10_absorb.png}
     \caption{1\,ms 失撑防护屈膝缓冲}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1440_11_recover.png}
     \caption{伸膝与躯干平衡恢复}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/flip1440_12_stand.png}
     \caption{四周后稳态直立（\texttt{stand}）}
 \end{subfigure}
@@ -515,33 +527,33 @@ $1440^\circ$ 四周后空翻进一步将无模仿对象控制推向宇树 G1 模
 
 \begin{figure}[htbp]
 \centering
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/terrain_hard_1080.png}
     \caption{硬质地面（$2.5\,\text{ms}$）1080°}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/terrain_lowfric_720.png}
     \caption{低摩擦地面（$\mu=0.32$）720°}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/terrain_softmat_side.png}
     \caption{弹性软垫（$7\,\text{ms}$）360° 侧视}
 \end{subfigure}
 
-\vspace{3pt}
-\begin{subfigure}[b]{0.32\textwidth}
+\vspace{2pt}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/terrain_slope3_360.png}
     \caption{面朝上坡 $+3^\circ$（$\mu=0.90$）360°}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/terrain_uphill_1440.png}
     \caption{湿滑上坡 $+5^\circ$ 1440° 着地溅水}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.32\textwidth}
+\begin{subfigure}[b]{0.305\textwidth}
     \includegraphics[width=\textwidth]{images/terrain_downhill_1440.png}
     \caption{湿滑下坡 $-5^\circ$ 1440° 着地倒影}
 \end{subfigure}
@@ -554,7 +566,7 @@ $1440^\circ$ 四周后空翻进一步将无模仿对象控制推向宇树 G1 模
 
 \subsection{严格验收判据与无标签盲测}
 
-为杜绝“姿态失真”或“非物理作弊”，项目构建了全自动物理审计模块（\texttt{tests/metrics.mjs}、\texttt{src/sim/audit.ts} 与 \texttt{rotation.ts}），要求所有测试组合满足：腾空段质心抛物线误差 $\le 0.1\,\text{mm}$、绕质心横向角动量波动 $\le 0.001\,\text{kg}\cdot\text{m}^2/\text{s}$；发往 Three.js 的四元数重算转角与物理引擎偏差 $\le 0.001^\circ$；零关节越限、零力矩超幅、零自碰撞、零非足部触地；多周触地后无二次双脚腾空（\texttt{reboundMs = 0}）；全部 32 组预设额外延长仿真至 $9.5\,\text{s}$ 逐毫秒核验稳态接触。此外，\textbf{无地形标签盲测（\texttt{blind.csv}）}打乱试验顺序并对读取名称或材质的操作直接抛错，结果 \textbf{32/32 组逐帧缓冲区字节完全一致}，严格证明了控制器仅依赖物理量而非场景标签。
+为杜绝“姿态失真”或“非物理作弊”，项目构建了全自动物理审计模块（见 \texttt{metrics.mjs}、\texttt{audit.ts} 与 \texttt{rotation.ts}），要求所有测试组合满足：腾空段质心抛物线误差 $\le 0.1\,\text{mm}$、绕质心横向角动量波动 $\le 0.001\,\text{kg}\cdot\text{m}^2/\text{s}$；发往 Three.js 的四元数重算转角与物理引擎偏差 $\le 0.001^\circ$；零关节越限、零力矩超幅、零自碰撞、零非足部触地；多周触地后无二次双脚腾空（\texttt{reboundMs = 0}）；全部 32 组预设额外延长仿真至 $9.5\,\text{s}$ 逐毫秒核验稳态接触。此外，\textbf{无地形标签盲测（\texttt{blind.csv}）}打乱试验顺序并对读取名称或材质的操作直接抛错，结果 \textbf{32/32 组逐帧缓冲区字节完全一致}，严格证明了控制器仅依赖物理量而非场景标签。
 
 \subsection{8 种预设地面 32 组全量实测数据}
 
@@ -623,10 +635,10 @@ $1440^\circ$ 四周后空翻进一步将无模仿对象控制推向宇树 G1 模
 \vspace{5pt}
 本文系统阐述并工程实现了基于启发式学习（Heuristic Learning）的宇树 G1 人形机器人 $360^\circ$、$720^\circ$、$1080^\circ$ 与 $1440^\circ$ 后空翻模拟系统。遵循 OpenAI 翁家翌倡导的“以显式代码替代黑盒神经网络”技术路线，我们将经典力学先验（比角动量守恒、抛体运动学）、无标签连续物理插值、分层有限状态机、孤立物理状态前向试算、阻尼最小二乘局部适配以及触地 1\,ms 失撑前瞻校正有机融合，在\textbf{零神经网络参数、零人类示范对象}条件下实现了高动态特技动作的 100\% 确定性通过与跨地形泛化。尤其在远超人类生理记录、模仿学习无从下手的原地 $1080^\circ$ 三周与 $1440^\circ$ 四周后空翻任务上，该方法依然展现出卓越的物理可控性。该实践表明，在具备高精度物理仿真器与清晰诊断指标的工程场景中，大语言模型驱动的启发式代码演化不仅弥补了传统手工最优控制、深度强化学习与模仿学习的各自短板，更开辟了一条兼具高可解释性、低算力门槛、零遗忘特性与超人类探索潜力的具身智能新路径。
 
-\vspace{4pt}
-{\raggedright
+\vspace{2pt}
+{\raggedright\footnotesize
 \begin{thebibliography}{4}
-\small
+\setlength{\itemsep}{1pt}
 \bibitem{weng2026code} Jiayi Weng. \textit{Beating Neural Nets with Code}. Technical Blog, Dec.~24, 2026. \url{https://trinkle23897.github.io/beating-neural-nets/}
 \bibitem{weng2026grad} Jiayi Weng. \textit{Learning Beyond Gradients}. Technical Blog, May~7, 2026. \url{https://trinkle23897.github.io/learning-beyond-gradients/}
 \bibitem{mujoco} E. Todorov, T. Erez, and Y. Tassa. MuJoCo: A physics engine for model-based control. In \textit{IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}, pp. 5026--5033, 2012. \url{https://doi.org/10.1109/IROS.2012.6386109}
