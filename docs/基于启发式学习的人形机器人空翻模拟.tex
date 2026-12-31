@@ -90,20 +90,20 @@
 
 \abstractbox{%
 \textbf{\color{PrimaryBlue} 摘要：}
-高动态人形机器人空翻动作长期被视为强化学习（RL）与深度神经网络策略的典型应用领域。受 OpenAI 研究员翁家翌（Jiayi Weng）提出的“启发式学习（Heuristic Learning, HL）”范式启发，本文设计并实现了一套完全不依赖神经网络训练与梯度下降的宇树 G1（Unitree G1，29 自由度）人形机器人空翻物理仿真系统。系统以显式、可读、确定性的控制代码作为策略载体，结合 1\,kHz 步长的 MuJoCo WebAssembly 刚体动力学引擎与 Three.js 高精度三维渲染，实现了单次起跳条件下的 $360^\circ$（单周）、$720^\circ$（双周）及 $1080^\circ$（三周）后空翻动作。针对单周空翻，控制器融合了 9 阶段有限状态机、基于踝关节比角动量守恒的孤立状态前向试算（Rollout）展体预测以及坡度/摩擦补偿；针对双周与三周空翻，构建了参考轨迹前馈与支持期骨盆反馈相结合的追踪架构，并引入起跳探测、阻尼最小二乘（DLS）展体修正与触地缓冲试算三级在线局部适配机制。在标准平台、硬质地面、低摩擦地面、弹性软垫及 $\pm 3^\circ/\pm 5^\circ$ 坡面等 8 种预设地形下，全部 24 组动作及 9.5\,s 延长稳定性检验通过率达 100\%；在单周 688 次广域地形验证与多周 96 次单参数/32 次混合微调验证中均实现 100\% 通过，充分验证了“代码即策略”在复杂高动态物理控制中的可行性与工程透明性。
+高动态人形机器人空翻动作长期被视为深度强化学习（DRL）与模仿学习的典型应用领域。然而，模仿学习高度依赖人类动捕参考或专家示范，一旦动作难度超越人类生理极限（如原地单次起跳 $1080^\circ$ 三周后空翻），因不存在可供模仿的人类示范对象，模仿学习范式便难以适用。受 OpenAI 研究员翁家翌（Jiayi Weng）提出的“启发式学习（Heuristic Learning, HL）”范式启发，本文设计并实现了一套完全不依赖神经网络训练、梯度下降及人类动作示范的宇树 G1（Unitree G1，29 自由度）人形机器人空翻物理仿真系统。系统以显式、可读、确定性的控制代码作为策略载体，结合 1\,kHz 步长的 MuJoCo WebAssembly 刚体动力学引擎与 Three.js 高精度三维渲染，实现了单次起跳条件下的 $360^\circ$（单周）、$720^\circ$（双周）及超越人类记录的 $1080^\circ$（三周）后空翻动作。针对单周空翻，控制器融合了 9 阶段有限状态机、基于踝关节比角动量守恒的孤立状态前向试算（Rollout）展体预测以及坡度/摩擦补偿；针对双周与三周空翻，构建了参考轨迹前馈与支持期骨盆反馈相结合的追踪架构，并引入起跳探测、阻尼最小二乘（DLS）展体修正与触地缓冲试算三级在线局部适配机制。在标准平台、硬质地面、低摩擦地面、弹性软垫及 $\pm 3^\circ/\pm 5^\circ$ 坡面等 8 种预设地形下，全部 24 组动作及 9.5\,s 延长稳定性检验通过率达 100\%；在单周 688 次广域地形验证与多周 96 次单参数/32 次混合微调验证中均实现 100\% 通过，充分验证了“代码即策略”在无模仿对象、超人类动态物理控制中的可行性与工程透明性。
 
 \vspace{4pt}
-\textbf{\color{PrimaryBlue} 关键词：} 启发式学习；人形机器人；宇树 G1；后空翻仿真；MuJoCo；前向试算；无神经网络控制
+\textbf{\color{PrimaryBlue} 关键词：} 启发式学习；人形机器人；宇树 G1；后空翻仿真；无模仿学习；MuJoCo；前向试算
 }
 
 % ==================== 第一节 ====================
 \section{引言与研究背景}
 
-人形机器人的高动态特技动作（如原地后空翻、多周连续空翻及复杂地面自适应落地）涉及欠驱动自由基座动力学、瞬时大冲击接触约束、多关节力矩饱和以及毫秒级空中姿态调制，是机器人运动控制领域极具挑战性的基准问题。近年来，主流方案高度依赖深度强化学习（Deep Reinforcement Learning, DRL）：通过在 GPU 集群中并行运行数百万至数亿步物理仿真，借助精心设计的复合奖励函数与域随机化（Domain Randomization），训练黑盒多层感知机（MLP）或 Transformer 策略网络。然而，此类方法存在训练成本高昂、超参数敏感、策略不可解释、灾难性遗忘（Catastrophic Forgetting）以及修改局部行为困难等固有局限。
+人形机器人的高动态特技动作（如原地后空翻、多周连续空翻及复杂地面自适应落地）涉及欠驱动自由基座动力学、瞬时大冲击接触约束、多关节力矩饱和以及毫秒级空中姿态调制，是机器人运动控制领域极具挑战性的基准问题。近年来，主流方案主要沿两条神经网络路线展开：一类是端到端深度强化学习（Deep Reinforcement Learning, DRL），在 GPU 集群中并行运行数百万至数亿步物理仿真，借助复杂奖励工程与域随机化训练黑盒策略网络；另一类是广泛流行的\textbf{模仿学习}，通过重定向人类动作捕捉（MoCap）数据或专家示范轨迹来引导策略学习。然而，这两类方法均存在本质局限：一方面，神经网络策略存在训练开销高、不可解释、灾难性遗忘（Catastrophic Forgetting）及局部行为难以精准修订等问题；另一方面，\textbf{模仿学习天然受限于“必须存在可模仿的参考对象”}——当任务目标超越人类生理极限时（例如原地单次起跳完成 $1080^\circ$ 三周后空翻，已超出人类体能记录），客观上根本找不到人类示范轨迹，基于模仿学习的路线便直接失效。
 
-针对这一现状，OpenAI 核心研究员\textbf{翁家翌（Jiayi Weng）}在《\textit{Beating Neural Nets with Code}》（用代码击败神经网络）与《\textit{Learning Beyond Gradients}》等系列研究实践中，系统性地提出并验证了\textbf{启发式学习（Heuristic Learning, HL）}这一新范式。其核心思想在于：借助具备强推理与代码生成能力的大语言模型/编程智能体（Coding Agent），直接编写、执行、诊断并迭代重写显式程序代码，利用物理仿真环境的精确遥测与失败日志作为反馈信号，在\textbf{不更新任何神经网络权重、不执行反向传播}的前提下，求解高复杂度控制与感知任务。
+针对这一现状，OpenAI 核心研究员\textbf{翁家翌（Jiayi Weng）}在《\textit{Beating Neural Nets with Code}》（用代码击败神经网络）与《\textit{Learning Beyond Gradients}》等系列研究实践中，系统性地提出并验证了\textbf{启发式学习（Heuristic Learning, HL）}这一新范式。其核心思想在于：借助具备强推理与代码生成能力的编程智能体（Coding Agent），直接编写、执行、诊断并迭代重写显式程序代码，利用物理仿真环境的精确遥测与失败日志作为反馈信号，在\textbf{不更新任何神经网络权重、不执行反向传播、亦无需人类模仿对象}的前提下，从物理第一性原理出发求解高复杂度控制任务。
 
-本项目（\texttt{Heuristic Learning}）正是对翁家翌启发式学习思想在高维人形机器人动力学控制领域的一次系统化工程验证。我们以宇树科技官方 29 自由度 Unitree G1 人形机器人刚体模型为对象，在浏览器与桌面端离线环境中构建了基于 MuJoCo 4.2.0 WASM 与 Three.js 的实时交互仿真平台（打包为 Tauri 2 Windows 桌面软件），在\textbf{零神经网络、零预训练权重}条件下，稳定完成了 $360^\circ$、$720^\circ$ 与 $1080^\circ$ 三种难度的单次起跳后空翻，并在多达 8 种复杂地面条件下通过了严格的物理守恒与力学验收。
+本项目（\texttt{Heuristic Learning}）正是对翁家翌启发式学习思想在高维人形机器人动力学控制领域的一次系统化工程验证。我们以宇树科技官方 29 自由度 Unitree G1 人形机器人刚体模型为对象，在浏览器与桌面端离线环境中构建了基于 MuJoCo 4.2.0 WASM 与 Three.js 的实时交互仿真平台（通过 Tauri 2 封装为 Windows 桌面应用），在\textbf{零神经网络、零预训练权重、零动捕示范}条件下，稳定完成了 $360^\circ$、$720^\circ$ 与 $1080^\circ$ 三种难度的单次起跳后空翻。其中，$1080^\circ$ 三周后空翻特意用于检验超越人类记录、无模仿对象场景下的策略合成能力，并在多达 8 种复杂地面条件下通过了严格的物理守恒与力学验收。
 
 % ==================== 第二节 ====================
 \newpage
@@ -158,29 +158,30 @@
 \label{fig:hl_paradigm}
 \end{figure}
 
-相比于传统深度强化学习，启发式学习在人形机器人控制中展现出四项本质优势：
+相比于传统深度强化学习与模仿学习，启发式学习在人形机器人控制中展现出五项本质优势：
 \begin{enumerate}
+    \item \textbf{无需模仿对象，可突破人类动作极限：} 模仿学习必须依赖人类动捕参考或专家示范，无法处理超越人类生理记录的特技动作（如原地三周后空翻）；而启发式学习直接依据动力学方程与仿真试算生成控制律，天然摆脱对人类示范的依赖。
     \item \textbf{可解释性与物理先验嵌入：} 控制器直接显式编码了刚体角动量守恒、抛体腾空时间估计、足底法向净空几何以及关节限幅保护，任何一次落地失稳都能精确定位到具体物理变量（如腾空角动量偏差或触地足掌俯仰角误差），而非面对不可解释的神经激活。
-    \item \textbf{无梯度语义反馈（Gradient-Free Loop）：} 传统 RL 仅凭标量奖励难以定位“为何第 1954 毫秒足尖先触地导致弹跳”，而启发式学习通过读取结构化诊断日志（如 \texttt{reboundMs}、\texttt{footExcursionMm}、\texttt{thirdTurnGapMm}），由智能体直接对状态切换条件、增益曲线或预测公式进行精准手术式修订。
+    \item \textbf{无梯度语义反馈（Gradient-Free Loop）：} 传统 RL 仅凭标量奖励难以定位“为何第 1954 毫秒足尖先触地导致弹跳”，而启发式学习通过读取结构化诊断日志（如 \texttt{reboundMs}、\texttt{footExcursionMm}、\texttt{thirdTurnGapMm}），由智能体直接对状态切换条件、增益曲线或预测公式进行精准定向修订。
     \item \textbf{彻底消除灾难性遗忘：} 神经网络更新权重往往会引发旧地形性能退化；而启发式学习将单周控制、多周追踪与地形补偿解耦为独立函数与标定参数表，并由单元测试与回归验证脚本强制锁死既有指标。
     \item \textbf{极致轻量化与 100\% 确定性：} 运行时无需 GPU 推理与神经网络框架，纯 TypeScript 控制器配合 MuJoCo WASM 即可在普通桌面 CPU 上以 1\,ms 步长完成全链路确定性复现。
 \end{enumerate}
 
 \begin{table}[htbp]
 \centering
-\caption{启发式学习（HL）与传统深度强化学习（DRL）在人形机器人空翻控制中的对比}
+\caption{启发式学习（HL）与传统深度强化学习（DRL）/ 模仿学习的对比}
 \label{tab:hl_vs_drl}
 \small
 \begin{tabular}{@{}p{2.6cm}p{6.0cm}p{6.0cm}@{}}
 \toprule
-\textbf{对比维度} & \textbf{传统深度强化学习（DRL）} & \textbf{启发式学习（Heuristic Learning, HL）} \\
+\textbf{对比维度} & \textbf{深度强化学习（DRL）与模仿学习} & \textbf{启发式学习（Heuristic Learning, HL）} \\
 \midrule
 策略表示形式 & 黑盒神经网络权重（MLP/Transformer） & 显式可读源码（状态机、PD 伺服、物理预测器） \\
+模仿对象依赖 & 模仿学习强依赖人类动捕示范，难以超越人类记录 & 无需任何示范对象，可直接合成超人类动态动作 \\
 学习与优化机制 & 反向传播与策略梯度（PPO/SAC 等） & 仿真遥测诊断驱动的代码迭代与数值试算 \\
 物理先验利用 & 隐式编码于复杂奖励函数与课程设计中 & 显式写入角动量公式、运动学约束与前向仿真 \\
 灾难性遗忘 & 显著，跨地形/跨任务微调易引发旧能力退化 & 通过模块化代码结构与自动化回归测试彻底规避 \\
-确定性与可审计性 & 随机采样、受硬件浮点与并行度影响 & 严格确定性执行，物理轨迹偏差 $< 10^{-6}\,\text{m}$ \\
-部署与算力开销 & 训练需大规模 GPU 集群，推理依赖张量库 & 零训练开销，浏览器/桌面单核 CPU 实时 1\,kHz 解算 \\
+确定性与算力开销 & 随机采样，训练需大规模 GPU 集群 & 严格确定性、零训练开销，单核 CPU 实时 1\,kHz 解算 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -196,17 +197,17 @@
 
 \begin{figure}[htbp]
 \centering
-\begin{subfigure}[b]{0.49\textwidth}
+\begin{subfigure}[t]{0.49\textwidth}
     \centering
     \includegraphics[width=\textwidth]{images/ui_overview.png}
     \caption{主交互界面：360° 空中倒立瞬间与悬浮控制栏}
     \label{fig:ui_overview}
 \end{subfigure}
 \hfill
-\begin{subfigure}[b]{0.49\textwidth}
+\begin{subfigure}[t]{0.49\textwidth}
     \centering
     \includegraphics[width=\textwidth]{images/ui_telemetry_1080.png}
-    \caption{实测遥测面板（快捷键 \texttt{/}）：1080° 三周各圈耗时与足底净空读数}
+    \caption{实测遥测面板：1080° 各圈耗时与足底净空读数}
     \label{fig:ui_telemetry}
 \end{subfigure}
 \caption{Heuristic Learning 桌面仿真平台界面与实时物理遥测展示}
@@ -216,6 +217,7 @@
 如图~\ref{fig:ui_system} 所示，用户可通过底部控制栏或键盘快捷键自由切换 $360^\circ$、$720^\circ$、$1080^\circ$ 三种空翻周数、8 种预设地面（快捷键 \texttt{1}–\texttt{8}）、0.1x–2x 变速回放、1\,ms/16\,ms 单步微调（\texttt{Shift+←/→}）以及质心轨迹开关（\texttt{T}）。按 \texttt{/} 键可调出当前动作的实时物理审计报告，清晰展示纯腾空时长、质心最高点、骨盆与躯干净转角、每一周完成的精确毫秒时刻以及完成最后一周时的足底净空。
 
 % ==================== 第四节 ====================
+\newpage
 \section{人形机器人空翻动力学控制架构}
 
 \subsection{29 自由度关节力矩伺服与多阶段控制流程}
@@ -439,7 +441,7 @@ h_{\text{ankle}} = \frac{H_{\text{com}}}{m} + \Delta z \cdot v_x - \Delta x \cdo
 
 \subsection{1080° 三周后空翻全过程（12 阶段序列）}
 
-$1080^\circ$ 三周后空翻代表了宇树 G1 在现有 $\pm 139\,\text{N}\cdot\text{m}$ 膝关节力矩上限下的动力学极限。为逐圈完整还原其超高速三周翻腾细节，图~\ref{fig:flip1080} 给出了 12 帧全景动作序列：机器人先极限深蹲蓄势（图~\ref{fig:f1080_0}）并爆发离地（图~\ref{fig:f1080_1}），纯腾空时长 $823\,\text{ms}$，质心峰值高度 $1.545\,\text{m}$；借助极限紧凑团身与髋肩三维偏航协调，机器人在离地后第 $328\,\text{ms}$ 完成第一周（图~\ref{fig:f1080_2}、\ref{fig:f1080_2b}，净空 $1269.7\,\text{mm}$），第 $561\,\text{ms}$ 在抛物线顶点附近完成第二周（图~\ref{fig:f1080_3}、\ref{fig:f1080_3b}，净空 $1453.7\,\text{mm}$），随即在下落段高速完成第三周翻转并于离地第 $821\,\text{ms}$ 精准对地收尾（图~\ref{fig:f1080_4}–\ref{fig:f1080_4c}，末圈净空 $4.89\,\text{mm}$）；最终经触地卸能缓冲（图~\ref{fig:f1080_5}）与伸膝姿态恢复（图~\ref{fig:f1080_5b}），稳态直立站稳（图~\ref{fig:f1080_6}）。全过程纯空中骨盆净转角 $1080.98^\circ$、躯干净转角 $1084.39^\circ$，着地后两踝中点前后总位移仅 $20.3\,\text{mm}$。
+原地单次起跳完成 $1080^\circ$ 三周后空翻不仅逼近了宇树 G1 在 $\pm 139\,\text{N}\cdot\text{m}$ 膝关节力矩上限下的动力学极限，更关键的是该动作\textbf{已超越人类生理记录，不存在任何可供采集的人类动捕或视频示范对象}，因此常规模仿学习在此场景下完全失效。本节以三周空翻为核心验证案例，正是为了直接证明启发式学习在“零模仿对象”条件下自主突破人类运动边界的能力。为逐圈完整还原其超高速三周翻腾细节，图~\ref{fig:flip1080} 给出了 12 帧全景动作序列：机器人先极限深蹲蓄势（图~\ref{fig:f1080_0}）并爆发离地（图~\ref{fig:f1080_1}），纯腾空时长 $823\,\text{ms}$，质心峰值高度 $1.545\,\text{m}$；借助极限紧凑团身与髋肩三维偏航协调，机器人在离地后第 $328\,\text{ms}$ 完成第一周（图~\ref{fig:f1080_2}、\ref{fig:f1080_2b}，净空 $1269.7\,\text{mm}$），第 $561\,\text{ms}$ 在抛物线顶点附近完成第二周（图~\ref{fig:f1080_3}、\ref{fig:f1080_3b}，净空 $1453.7\,\text{mm}$），随即在下落段高速完成第三周翻转并于离地第 $821\,\text{ms}$ 精准对地收尾（图~\ref{fig:f1080_4}–\ref{fig:f1080_4c}，末圈净空 $4.89\,\text{mm}$）；最终经触地卸能缓冲（图~\ref{fig:f1080_5}）与伸膝姿态恢复（图~\ref{fig:f1080_5b}），稳态直立站稳（图~\ref{fig:f1080_6}）。全过程纯空中骨盆净转角 $1080.98^\circ$、躯干净转角 $1084.39^\circ$，着地后两踝中点前后总位移仅 $20.3\,\text{mm}$。
 
 \begin{figure}[htbp]
 \centering
@@ -464,7 +466,7 @@ $1080^\circ$ 三周后空翻代表了宇树 G1 在现有 $\pm 139\,\text{N}\cdot
 \vspace{3pt}
 \begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{images/flip1080_2b_turn1end.png}
-    \caption{第一周破周（$+328\,\text{ms}$，$1.27\,\text{m}$）}
+    \caption{第一周完成（$+328\,\text{ms}$，$1.27\,\text{m}$）}
     \label{fig:f1080_2b}
 \end{subfigure}
 \hfill
@@ -476,7 +478,7 @@ $1080^\circ$ 三周后空翻代表了宇树 G1 在现有 $\pm 139\,\text{N}\cdot
 \hfill
 \begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{images/flip1080_3b_turn2end.png}
-    \caption{第二周破周（$+561\,\text{ms}$，$1.45\,\text{m}$）}
+    \caption{第二周完成（$+561\,\text{ms}$，$1.45\,\text{m}$）}
     \label{fig:f1080_3b}
 \end{subfigure}
 
@@ -495,7 +497,7 @@ $1080^\circ$ 三周后空翻代表了宇树 G1 在现有 $\pm 139\,\text{N}\cdot
 \hfill
 \begin{subfigure}[b]{0.32\textwidth}
     \includegraphics[width=\textwidth]{images/flip1080_4c_preland.png}
-    \caption{三周破周对地（$+821\,\text{ms}$，$4.9\,\text{mm}$）}
+    \caption{三周完成对地（$+821\,\text{ms}$，$4.9\,\text{mm}$）}
     \label{fig:f1080_4c}
 \end{subfigure}
 
@@ -566,7 +568,7 @@ $1080^\circ$ 三周后空翻代表了宇树 G1 在现有 $\pm 139\,\text{N}\cdot
 
 \subsection{严格验收判据}
 
-为杜绝“视觉穿模”或“数值作弊”，项目构建了全自动物理审计模块（详见 \texttt{tests/metrics.mjs} 与 \texttt{src/sim/audit.ts}），所有测试组合均须同时满足以下硬约束：
+为杜绝“姿态失真”或“非物理作弊”，项目构建了全自动物理审计模块（详见 \texttt{tests/metrics.mjs} 与 \texttt{src/sim/audit.ts}），所有测试组合均须同时满足以下硬约束：
 \begin{itemize}
     \item \textbf{力学守恒核验：} 腾空阶段（剔除首尾净空 $\le 3\,\text{mm}$ 区段，至少保留 $425\,\text{ms}$）质心抛物线轨迹误差 $\le 0.1\,\text{mm}$，绕质心横向角动量波动 $\le 0.001\,\text{kg}\cdot\text{m}^2/\text{s}$。
     \item \textbf{独立视觉四元数核验：} 直接读取发往 Three.js 的骨盆与躯干四元数重算展开俯仰角，与物理引擎内部读数偏差须 $\le 0.001^\circ$。
@@ -642,9 +644,11 @@ $1080^\circ$ 三周后空翻代表了宇树 G1 在现有 $\pm 139\,\text{N}\cdot
 本项目的全部验证均在理想刚体平面、理想全状态反馈与已知地面参数条件下完成，尚未计入真实硬件中的 IMU/编码器观测噪声、通信延迟、电机速度-力矩包络限制、减速器背隙、电池电压跌落、热保护及非结构化不平整地形。因此，软件\textbf{仅用于动力学仿真与算法研究，不连接任何实体机器人，亦不能直接用于推算真机空翻成功率}。
 }
 
-本文系统阐述并工程实现了基于启发式学习（Heuristic Learning）的宇树 G1 人形机器人 $360^\circ$、$720^\circ$ 与 $1080^\circ$ 后空翻模拟系统。遵循 OpenAI 翁家翌倡导的“以显式代码替代黑盒神经网络”技术路线，我们将经典力学先验（比角动量守恒、抛体运动学）、分层有限状态机、孤立物理状态前向试算以及阻尼最小二乘局部适配有机融合，在零神经网络参数条件下实现了高动态特技动作的 100\% 确定性通过与跨地形泛化。该实践表明，在具备高精度物理仿真器与清晰诊断指标的工程场景中，大语言模型驱动的启发式代码演化不仅是深度强化学习的有力补充，更是一条兼具高可解释性、低算力门槛与零遗忘特性的具身智能新路径。
+\vspace{6pt}
+本文系统阐述并工程实现了基于启发式学习（Heuristic Learning）的宇树 G1 人形机器人 $360^\circ$、$720^\circ$ 与 $1080^\circ$ 后空翻模拟系统。遵循 OpenAI 翁家翌倡导的“以显式代码替代黑盒神经网络”技术路线，我们将经典力学先验（比角动量守恒、抛体运动学）、分层有限状态机、孤立物理状态前向试算以及阻尼最小二乘局部适配有机融合，在\textbf{零神经网络参数、零人类示范对象}条件下实现了高动态特技动作的 100\% 确定性通过与跨地形泛化。尤其在超越人类生理记录、模仿学习无从下手的原地 $1080^\circ$ 三周后空翻任务上，该方法依然展现出卓越的物理可控性。该实践表明，在具备高精度物理仿真器与清晰诊断指标的工程场景中，大语言模型驱动的启发式代码演化不仅是深度强化学习与模仿学习的有力补充，更是一条兼具高可解释性、低算力门槛、零遗忘特性与超人类探索潜力的具身智能新路径。
 
 \vspace{4pt}
+{\raggedright
 \begin{thebibliography}{4}
 \small
 \bibitem{weng2026code} Jiayi Weng. \textit{Beating Neural Nets with Code}. Technical Blog, Dec.~24, 2026. \url{https://trinkle23897.github.io/beating-neural-nets/}
@@ -652,5 +656,6 @@ $1080^\circ$ 三周后空翻代表了宇树 G1 在现有 $\pm 139\,\text{N}\cdot
 \bibitem{mujoco} E. Todorov, T. Erez, and Y. Tassa. MuJoCo: A physics engine for model-based control. In \textit{IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}, pp. 5026--5033, 2012. \url{https://doi.org/10.1109/IROS.2012.6386109}
 \bibitem{unitree} Unitree Robotics. \textit{Unitree G1 29-DoF MJCF Physical Model} (\texttt{unitree\_mujoco}). BSD-3-Clause License. \url{https://github.com/unitreerobotics/unitree_mujoco/tree/1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d/unitree_robots/g1}
 \end{thebibliography}
+}
 
 \end{document}

@@ -21,7 +21,7 @@
 
 **Heuristic Learning** 是一套面向宇树科技 **Unitree G1（29 自由度）** 人形机器人的高动态后空翻离线物理仿真系统。项目以 **MuJoCo 4.2.0 WebAssembly** 作为独立 Web Worker 刚体动力学求解器（1 kHz / RK4 积分），以 **Three.js 0.188** 提供高精度三维渲染，并基于 **Vite 8** 与 **Tauri 2** 封装为原生 Windows x64 桌面应用。全部刚体模型、物理引擎、渲染材质与字体均随软件本地打包，运行全程无需联网。
 
-本项目的核心控制思想源自 OpenAI 研究员 **翁家翌（Jiayi Weng）** 提出的 **启发式学习（Heuristic Learning, HL）** 范式（[*Beating Neural Nets with Code*](https://trinkle23897.github.io/beating-neural-nets/)、[*Learning Beyond Gradients*](https://trinkle23897.github.io/learning-beyond-gradients/)）。与传统依赖大规模 GPU 集群、复杂奖励工程及黑盒神经网络权重的深度强化学习（Deep RL）路线不同，本项目**全程不训练、不使用任何神经网络**：所有控制策略均以显式、可读、确定性的程序代码实现，直接融合经典刚体力学先验（比角动量守恒、抛体运动学）、多阶段有限状态机、孤立物理状态前向试算（Rollout）以及阻尼最小二乘（DLS）局部适配。控制器在仿真期间仅向宇树 G1 的 29 个关节执行器输出限幅力矩，骨盆的自由浮动平动、腾空时间与多周翻转完全由牛顿-欧拉动力学与地面接触约束自然涌现。
+本项目的核心控制思想源自 OpenAI 研究员 **翁家翌（Jiayi Weng）** 提出的 **启发式学习（Heuristic Learning, HL）** 范式（[*Beating Neural Nets with Code*](https://trinkle23897.github.io/beating-neural-nets/)、[*Learning Beyond Gradients*](https://trinkle23897.github.io/learning-beyond-gradients/)）。与传统依赖大规模 GPU 集群训练黑盒权重的深度强化学习（Deep RL），以及依赖人类动捕参考的 **模仿学习** 路线不同，本项目**全程不训练神经网络，也无需任何模仿对象**——尤其是原地单次起跳 **1080° 三周后空翻** 已超越人类生理记录，客观上不存在可供模仿的人类示范轨迹，常规模仿学习路线无法适用。本项目所有控制策略均以显式、可读、确定性的程序代码实现，直接融合经典刚体力学先验（比角动量守恒、抛体运动学）、多阶段有限状态机、孤立物理状态前向试算（Rollout）以及阻尼最小二乘（DLS）局部适配。控制器在仿真期间仅向宇树 G1 的 29 个关节执行器输出限幅力矩，骨盆的自由浮动平动、腾空时间与多周翻转完全由牛顿-欧拉动力学与地面接触约束自然涌现。
 
 ---
 
@@ -56,10 +56,10 @@
 | 1. 极限深蹲后摆蓄势 | 2. 极限爆发蹬伸离地 | 3. 第一周快速倒立 |
 | :---: | :---: | :---: |
 | ![1080° 深蹲](docs/images/flip1080_0_crouch.png) | ![1080° 起跳](docs/images/flip1080_1_launch.png) | ![1080° 第一周倒立](docs/images/flip1080_2_turn1.png) |
-| **4. 第一周破周（+328 ms）** | **5. 第二周顶点紧致团身** | **6. 第二周破周（+561 ms）** |
-| ![1080° 第一周破周](docs/images/flip1080_2b_turn1end.png) | ![1080° 第二周团身](docs/images/flip1080_3_turn2.png) | ![1080° 第二周破周](docs/images/flip1080_3b_turn2end.png) |
-| **7. 第三周高速倒立翻腾** | **8. 第三周后段高速下落** | **9. 三周破周对地（+821 ms）** |
-| ![1080° 第三周倒立](docs/images/flip1080_4_turn3.png) | ![1080° 第三周下落](docs/images/flip1080_4b_turn3late.png) | ![1080° 三周破周](docs/images/flip1080_4c_preland.png) |
+| **4. 第一周完成（+328 ms）** | **5. 第二周顶点紧致团身** | **6. 第二周完成（+561 ms）** |
+| ![1080° 第一周完成](docs/images/flip1080_2b_turn1end.png) | ![1080° 第二周团身](docs/images/flip1080_3_turn2.png) | ![1080° 第二周完成](docs/images/flip1080_3b_turn2end.png) |
+| **7. 第三周高速倒立翻腾** | **8. 第三周后段高速下落** | **9. 三周完成对地（+821 ms）** |
+| ![1080° 第三周倒立](docs/images/flip1080_4_turn3.png) | ![1080° 第三周下落](docs/images/flip1080_4b_turn3late.png) | ![1080° 三周完成](docs/images/flip1080_4c_preland.png) |
 | **10. 无回弹触地缓冲** | **11. 伸膝与躯干回正** | **12. 三周后稳态直立** |
 | ![1080° 缓冲](docs/images/flip1080_5_absorb.png) | ![1080° 恢复](docs/images/flip1080_5b_recover.png) | ![1080° 站稳](docs/images/flip1080_6_stand.png) |
 
