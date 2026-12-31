@@ -125,6 +125,7 @@ export function assess(motion) {
       firstTurnMs: crosses[0]?.ms ?? '', firstTurnGapMm: crosses[0]?.gap ?? '',
       secondTurnMs: crosses[1]?.ms ?? '', secondTurnGapMm: crosses[1]?.gap ?? '',
       thirdTurnMs: crosses[2]?.ms ?? '', thirdTurnGapMm: crosses[2]?.gap ?? '',
+      fourthTurnMs: crosses[3]?.ms ?? '', fourthTurnGapMm: crosses[3]?.gap ?? '',
     } : {}),
     rotationDeg: round(get(0, ch.torsoPitch) / RAD - finalAngle, 2),
     endHeightM: round(height), lastPitchErrorDeg: round(lastPitch, 3), lastContacts,

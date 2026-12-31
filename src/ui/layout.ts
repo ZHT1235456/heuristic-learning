@@ -36,18 +36,24 @@ export function layout(desktop: boolean) {
       <button type="button" id="single" aria-pressed="true" title="后空翻一周 (D)" aria-label="360° 后空翻">360°</button>
       <button type="button" id="double" aria-pressed="false" title="一次起跳，空中翻两周 (D)" aria-label="720° 后空翻">720°</button>
       <button type="button" id="triple" aria-pressed="false" title="一次起跳，空中翻三周 (D)" aria-label="1080° 后空翻">1080°</button>
+      <button type="button" id="quad" aria-pressed="false" title="一次起跳，空中翻四周 (D)" aria-label="1440° 后空翻">1440°</button>
     </div>
     ${choice('speed','速度',rates.map(r => [String(r),r+'×']))}
     <i class="divider"></i>
-    ${choice('ground','地面',GROUNDS.map((g, i) => [String(i),g.name]),'ground')}
+    ${choice('ground','地面',[
+      ...GROUNDS.map((g, i): [string, string] => [String(i),g.name]),
+      ['custom', '自定义'], ['edit', '调整参数…'],
+    ],'ground')}
     ${choice('view','视角',[...Object.entries(views) as [string, string][], ['', '自定义']],'camera')}
     ${control('settings','更多控制 (M)','settings','aria-expanded="false" aria-controls="panel"')}
     ${control('expand','全屏','screen')}
   `
+  byId<HTMLSelectElement>('ground').querySelector<HTMLOptionElement>('[value="custom"]')!.hidden = true
   dock.hidden = false
   byId('panel').innerHTML = `
     ${action('loop','循环播放','loop','','aria-pressed="true"')}
     ${action('track','质心轨迹','track','T','aria-pressed="false"')}
+    ${action('ground','地面参数','adjust','G','aria-haspopup="dialog"')}
     ${action('reset','重置视角','reset','0')}
     <hr>
     ${action('pin','固定控制栏','pin','','aria-pressed="false"')}
@@ -66,6 +72,7 @@ export function layout(desktop: boolean) {
         <div>从头播放 <kbd>R</kbd></div>
         <div>切换空翻周数 <kbd>D</kbd></div>
         <div>切换地面 <kbd>1 – ${GROUNDS.length}</kbd></div>
+        <div>调整地面参数 <kbd>G</kbd></div>
         <div>前后单步 <kbd>← / →</kbd></div>
         <div>微调 1 毫秒 <kbd>Shift + ← / →</kbd></div>
         <div>旋转与缩放 <kbd>拖动 / 滚轮</kbd></div>

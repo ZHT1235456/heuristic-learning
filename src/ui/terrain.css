@@ -1,0 +1,149 @@
+#terrain {
+  position: fixed;
+  inset: auto max(var(--edge), (100vw - 1300px) / 2) calc(var(--bottom) + var(--dock-height) + 16px) auto;
+  width: min(330px, 100vw - 24px);
+  max-height: calc(100dvh - var(--bottom) - var(--dock-height) - 32px);
+  overflow: auto;
+  scrollbar-width: thin;
+  margin: 0;
+  padding: 19px 22px 20px;
+  border: 1px solid #ffffffad;
+  border-radius: 24px;
+  background: rgb(248 249 249 / 54%);
+  backdrop-filter: blur(26px) saturate(105%);
+  box-shadow: 0 12px 38px #18232e12, 0 1px 4px #1f2c350a;
+  font-size: 13px;
+}
+#terrain::backdrop { background: #232a3005; backdrop-filter: none }
+#terrain .guide-header { margin: -6px -8px 1px 0 }
+#terrain .guide-header button { width: 34px; height: 34px }
+#terrain .icon { width: 16px; height: 16px }
+#terrainTitle { outline: none; font-size: 17px; letter-spacing: -.025em }
+.terrain-source, .terrain-actions, .value-row, .bounds {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.terrain-source {
+  border-bottom: var(--line);
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  color: var(--muted);
+}
+.terrain-source label { position: relative; display: flex; align-items: center }
+.terrain-source label .icon { position: absolute; pointer-events: none; left: 0 }
+.terrain-source label .icon:last-child { width: 13px; left: auto; right: 0; transform: rotate(180deg) }
+.terrain-source select {
+  appearance: none;
+  padding: 4px 19px 4px 22px;
+  field-sizing: content;
+  border-radius: 9px;
+  font-size: 12px;
+}
+.terrain-source select:hover { color: var(--ink) }
+#terrainAngle { font: 600 15px "Space Grotesk", sans-serif }
+.parameter + .parameter { margin-top: 8px }
+.value-row label { font-weight: 550 }
+.reading {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  color: var(--muted);
+  border: 1px solid #25313a18;
+  background: #ffffff3d;
+  font: 500 12px "IBM Plex Mono", monospace;
+}
+.reading:focus-within { border-color: #25313a66; background: #ffffff70 }
+.reading:has([aria-invalid=true]) { border-style: dashed; border-color: var(--ink) }
+.reading span { padding-right: 8px; pointer-events: none }
+.reading input {
+  width: 70px;
+  font: inherit;
+  color: var(--ink);
+  padding: 5px 8px;
+  background: transparent;
+  outline: 0;
+  border: 0;
+  text-align: right;
+  appearance: textfield;
+  user-select: text;
+}
+.reading input::-webkit-inner-spin-button, .reading input::-webkit-outer-spin-button { appearance: none; margin: 0 }
+#terrain input[type=range] {
+  display: block;
+  margin: 2px 0 -3px;
+  height: 24px;
+  width: 100%;
+  cursor: pointer;
+  background: transparent;
+  appearance: none;
+  outline-offset: 2px;
+  border-radius: 12px;
+  touch-action: pan-y;
+}
+#terrain input[type=range]::-webkit-slider-runnable-track { background: #25313a38; border-radius: 2px; height: 2px }
+#terrain input[type=range]::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-top: -5.5px;
+  border: 1px solid #f7fafa;
+  border-radius: 50%;
+  background: #23282c;
+  box-shadow: 0 1px 3px #13202c2e;
+}
+#terrain input[type=range]:is(:active,:hover)::-webkit-slider-thumb { box-shadow: 0 0 0 5px #13202c0d }
+#terrain input[type=range]::-moz-range-track { height: 2px; background: #25313a38 }
+#terrain input[type=range]::-moz-range-thumb { width: 12px; height: 12px; background: var(--ink); border: 1px solid white }
+.bounds button {
+  display: block;
+  padding: 3px 0;
+  color: var(--muted);
+  font: 500 11px "IBM Plex Mono", "Microsoft YaHei UI", monospace;
+  white-space: pre;
+}
+.bounds button:hover { color: var(--ink); text-decoration: underline }
+#terrainNote { margin: 13px 0; font-size: 12px; line-height: 1.6; color: #50595f }
+.terrain-actions { padding-top: 14px; border-top: var(--line); gap: 8px }
+.terrain-actions button { border-radius: 24px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 35px }
+#restoreGround { color: var(--muted); padding: 0 8px; margin-left: -8px }
+#applyGround {
+  border: 1px solid #26303745;
+  background: #ffffff38;
+  box-shadow: inset 0 1px 0 #ffffffa1, 0 1px 3px #2630370b;
+  padding: 0 22px;
+  font-weight: 600;
+}
+#applyGround:disabled { opacity: .45; cursor: default }
+#restoreGround:hover { color: var(--ink) }
+#applyGround:hover:enabled { background: #ffffff88 }
+#loader:has(#cancelSolve:not([hidden])) {
+  pointer-events: auto;
+  inset: calc(var(--top) - 5px) var(--edge) auto auto;
+  transform: none;
+  background: rgb(248 249 249 / 54%);
+  color: var(--ink);
+  width: max-content;
+  max-width: calc(100vw - 28px);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 7px 6px 15px;
+}
+#cancelSolve { border: var(--line); border-radius: 16px; white-space: nowrap; padding: 5px 11px; color: var(--ink) }
+#cancelSolve:hover { background: #ffffff52 }
+@media (max-width: 830px), (max-height: 590px) {
+  body:has(#terrain[open]) #dock { opacity: 0; pointer-events: none }
+  #terrain { inset: auto 14px var(--bottom) auto; max-height: calc(100dvh - 24px) }
+}
+@media (max-width: 640px) {
+  #loader:has(#cancelSolve:not([hidden])) { top: calc(var(--top) + 41px); right: auto; left: 50%; transform: translateX(-50%) }
+  #terrain { inset: auto 0 12px; margin: 0 auto }
+}
+@media (max-height: 460px) {
+  #terrain { padding-block: 12px }
+  .parameter + .parameter { margin-top: 2px }
+  .terrain-source { margin-bottom: 6px; padding-bottom: 6px }
+  #terrainNote { margin: 5px 0 }
+  .terrain-actions { padding-top: 8px }
+}

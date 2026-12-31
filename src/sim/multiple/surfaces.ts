@@ -1,6 +1,6 @@
 import { ABSORB, CORRECTION } from './references.ts'
 
-// Ground-specific changes to the common joint references, in GROUNDS order.
+// Corrections to the common joint references, in SAMPLES order (program.ts).
 // Row replacements have the form [knot, first column, ...new values].
 export const SURFACES = [
   {

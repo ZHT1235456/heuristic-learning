@@ -1,9 +1,10 @@
 import {
   Mesh, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial,
-  ShadowMaterial, Vector3,
+  ShadowMaterial, Vector3, WebGLRenderer,
 } from 'three'
 import type { Robot } from './robot.ts'
-import type { Ground } from '../sim/ground.ts'
+import type { Motion } from '../sim/physics.ts'
+import { wetFloor } from './wet.ts'
 import { RAD } from '../sim/model.ts'
 
 const vertexShader = /* glsl */`
@@ -61,6 +62,10 @@ void main() {
   paper += .038 * exp(-8. * dot(q - vec2(-.12,.02), q - vec2(-.12,.02)));
   paper -= vignette * .090;
   paper += .032 * smoothstep(.54, .96, length(q)) - .014 * q.x;
+  if (finish == 4) {
+    gl_FragColor = vec4(paper, 1.);
+    return;
+  }
   vec3 ink = vec3(.28,.31,.34);
   vec3 ray = local(vRay);
   vec3 eye = local(cameraPosition);
@@ -121,10 +126,16 @@ export function buildFloor(scene: Scene, camera: PerspectiveCamera, robot: Robot
   shadow.receiveShadow = true
   shadow.renderOrder = -10
   scene.add(sweep, shadow)
-  return (ground: Ground) => {
+  let wet: ReturnType<typeof wetFloor> | undefined
+  function setMotion(motion: Motion) {
+    const {ground} = motion
     const a = ground.slope * RAD
     surface.uniforms.incline.value = [Math.cos(a), Math.sin(a)]
-    surface.uniforms.finish.value = ['studio', 'stone', 'polished', 'mat'].indexOf(ground.finish)
+    surface.uniforms.finish.value = ['studio', 'stone', 'polished', 'mat', 'wet'].indexOf(ground.finish)
     shadow.rotation.x = -Math.PI / 2 - a
+    shadow.position.y = ground.finish === 'wet' ? .00045 : -.001
+    if (ground.finish === 'wet') wet ??= wetFloor(scene, camera, robot)
+    wet?.setMotion(motion)
   }
+  return {setMotion, render: (renderer: WebGLRenderer, ms: number) => wet?.render(renderer, ms)}
 }

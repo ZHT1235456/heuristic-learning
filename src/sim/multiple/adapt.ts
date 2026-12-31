@@ -1,12 +1,14 @@
 import type { MainModule, MjData, MjModel } from '@mujoco/mujoco'
 import { clamp, type Sensors } from '../controller.ts'
-import type { Ground } from '../ground.ts'
-import { LEFT_FOOT, RAD, RIGHT_FOOT } from '../model.ts'
+import type { Surface } from '../ground.ts'
+import { RAD } from '../model.ts'
 import type { ContactPlane } from '../planner.ts'
+import { planFour } from './four.ts'
 import { MultiController, Trim } from './controller.ts'
+import { launches, refineRelease, type Launch, type Window } from './release.ts'
 import { branch, type Branch } from './rollout.ts'
 import { aim, impactProbe, launchProbe, refinePush } from './search.ts'
-import { AXES, BEFORE, type Objective } from './target.ts'
+import { residual, BEFORE, type Objective } from './target.ts'
 
 interface Candidate {
   trim: Trim
@@ -31,37 +33,20 @@ function launchScore(b: Branch, ref: Objective, plane: ContactPlane, turns: numb
   return {ticks, miss, score, dh, dv}
 }
 
-const ANGLES = [1.2, 1.4, 1.8, 1, 3, 3, 3]
-const SPEEDS = [1.3, 1.5, 2, 1.5, 2, 3, 3]
-
-function residual(b: Branch, ref: Objective, slope: number, dx: number) {
-  const {data, s} = b
-  const left = LEFT_FOOT + 1, right = RIGHT_FOOT + 1
-  const axes = data.xmat, body = data.xpos, target = ref.before
-  const sole = Math.atan2(axes[9 * left + 2], axes[9 * left]) / RAD + slope
-  const arm = data.subtree_com[3] - (body[3 * left] + body[3 * right]) * .5
-  const error = [
-    (s.footClearance - target.gap) / .0006, (arm - target.dx - dx) / .0015,
-    (sole - target.foot) / .12, (s.pitch / RAD - target.pelvis) / .49,
-    (b.torsoPitch() / RAD - target.torso) / .46, (s.v[4] - target.rate) / .9,
-  ]
-  for (const [i, j] of AXES.entries()) {
-    error.push((s.q[7 + j] / RAD + (j === 4 ? slope : 0) - target.angles[i]) / ANGLES[i])
-    error.push((s.v[6 + j] - target.speeds[i]) / SPEEDS[i])
-  }
-  return error
-}
-
 /** Replan near a calibrated ground, before the final push. All rollouts
  * use the real contact parameters. Only the motor trim is returned. */
 export function adapt(mj: MainModule, model: MjModel, live: MjData, trial: MjData,
                       opening: MjData, impact: MjData, plane: ContactPlane,
-                      ground: Ground, turns: 2 | 3, s: Sensors, ref: Objective, end: number) {
-  const ctr = new MultiController(model.actuator_ctrlrange, ground, turns)
+                      ground: Surface, turns: 2 | 3 | 4, s: Sensors, ref: Objective, end: number,
+                      support?: (solePitch: number) => void, push?: MjData, pool: MjData[] = []) {
+  const ctr = new MultiController(model.actuator_ctrlrange, ground, turns, support)
   const b = branch(mj, model, trial, plane, ctr)
-  const {pitch, vx, vz, contacts, footClearance} = s
+  const {pitch, vx, vz, contacts, footClearance, solePitch} = s
   const initial = {data: live, time: ctr.planAt, takeoff: -1, touch: -1,
-    observation: {pitch, vx, vz, contacts, footClearance}}
+    observation: {pitch, vx, vz, contacts, footClearance, solePitch}}
+  if (turns === 4 && push) {
+    return planFour(b, initial, plane, ref, model.body_subtreemass[1], end, push, opening, impact, pool)
+  }
   const candidates: Candidate[] = []
   const mass = model.body_subtreemass[1]
   function evaluate(push: number[]) {
@@ -83,7 +68,10 @@ export function adapt(mj: MainModule, model: MjModel, live: MjData, trial: MjDat
     const start = b.push()
     if (!start || !b.fly(610)) return
     const mid = b.snapshot(opening)
-    const target = ref.air + trim.stretch - BEFORE
+    // Interpolated flight times have fractional milliseconds. Rollouts
+    // advance on integer ticks, so a small positive residual must not
+    // delay opening by an entire step.
+    const target = Math.round(ref.air) + trim.stretch - BEFORE
     const optimal = aim(offset => {
       trim.open = offset
       b.restore(mid, trim)
@@ -119,9 +107,8 @@ export function adapt(mj: MainModule, model: MjModel, live: MjData, trial: MjDat
   }
   // If none of the coarse pushes is feasible, probe around the best
   // three and shrink the perturbations. Stop at a fixed computation budget.
-  if (!initialSet.length) return
   const tried = new Set(initialSet)
-  for (let pass = 0; pass < 4; pass++) {
+  for (let pass = 0; initialSet.length && pass < 4; pass++) {
     const centers = candidates.slice(0, 3)
     for (let i = 0; i < 48; ++i) {
       evaluate(refinePush(centers[i % centers.length].trim.push, pass * 48 + i))
@@ -133,5 +120,32 @@ export function adapt(mj: MainModule, model: MjModel, live: MjData, trial: MjDat
       const adjustment = attempt(candidate, true)
       if (adjustment) return adjustment
     }
+  }
+
+  // If the toes unload on a different tick, a single smooth correction
+  // may leave an excessive velocity error. Reuse the two-stage push and
+  // terminal torque fit from the four-turn solver. Both windows fit in
+  // the original 104 ms planning interval. Keep the usual flight, pitch
+  // and landing checks even for the more precise release.
+  function checkRelease(group: Launch[]) {
+    for (const {trim, dt, dh, dv, cost} of group.slice(0, 4)) {
+      if (cost >= 100 || Math.abs(dt) > 10) continue
+      trim.stretch = Math.round(dt)
+      const dx = clamp(-(dh / mass + .6 * dv) / 4, -.008, .008)
+      const result = attempt({trim, score: cost, dx}, true)
+      if (result) return result
+    }
+  }
+  const windows: Window[] = [
+    {lead: 99, switchAt: 42, mode: 'arc'},
+    {lead: 83, switchAt: 34, mode: 'phase'},
+  ]
+  for (const window of windows) {
+    const group = launches(b, initial, ref, plane, window)
+    if (!group.length) continue
+    const direct = checkRelease(group)
+    if (direct) return direct
+    const fine = checkRelease(refineRelease(b, initial, ref, plane, group[0], true, opening))
+    if (fine) return fine
   }
 }

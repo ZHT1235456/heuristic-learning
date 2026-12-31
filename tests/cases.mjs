@@ -65,3 +65,25 @@ export const mixed = GROUNDS.flatMap((g, i) => [0, 1].map(j => {
   const vary = (value, scale, base) => Number((value + scale * (2 * radicalInverse(n, base) - 1)).toFixed(6))
   return {...g, friction: vary(g.friction, .01, 2), responseMs: vary(g.responseMs, .05, 3), slope: vary(g.slope, .05, 5)}
 }))
+
+// Quarter and three-quarter positions on all three multi-turn sliders.
+// Cover all eight combinations of signs, staying inside the wider single-
+// turn box so a user can replay each setting at every rotation.
+const directions = [
+  [-1, 1, 1], [1, -1, -1], [-1, -1, 1], [1, 1, -1],
+  [-1, 1, -1], [1, -1, 1], [-1, -1, -1], [1, 1, 1],
+]
+export const sliders = GROUNDS.map((g, i) => {
+  const [friction, response, slope] = directions[i]
+  const round = n => Math.round(n * 1000) / 1000
+  return {...g, friction: round(g.friction + friction * .005),
+    responseMs: round(g.responseMs + response * .025), slope: round(g.slope + slope * .025)}
+})
+
+// Full combinations at the wet multi-turn slider limits. At one turn,
+// the same slopes are capped at the editor's absolute five-degree limit.
+export const wetLimits = GROUNDS.slice(6).flatMap(g =>
+  [.19, .21].flatMap(friction => [3.45, 3.55].flatMap(responseMs =>
+    [4.95, 5.05].map(angle => ({...g, friction, responseMs, slope: Math.sign(g.slope) * angle})))))
+
+export const wetSingles = wetLimits.map(g => ({...g, slope: Math.max(-5, Math.min(5, g.slope))}))

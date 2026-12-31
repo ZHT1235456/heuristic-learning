@@ -26,6 +26,11 @@ export class ContactPlane {
     return this.normal(positions, 3 * i) - this.radius[3 * i]
   }
 
+  solePitch(axes: Float64Array) {
+    const foot = (LEFT_FOOT + 1) * 9
+    return Math.atan2(axes[foot + 2], axes[foot]) + this.slope * RAD
+  }
+
   lowest(positions: Float64Array) {
     let min = Infinity
     for (const i of this.feet) min = Math.min(min, this.clearance(positions, i))

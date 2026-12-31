@@ -1,6 +1,6 @@
 import { JOINTS, RAD } from './model.ts'
 import { REACH, TUCK, references, type Vector } from './references.ts'
-import type { Ground } from './ground.ts'
+import type { Surface } from './ground.ts'
 
 export interface Extension {
   at: number
@@ -16,6 +16,7 @@ export interface Sensors {
   vx: number
   vz: number
   footClearance: number
+  solePitch: number
   contacts: number
 }
 
@@ -60,6 +61,9 @@ export class MotorBank {
     this.limits = limits.slice()
   }
 
+  /** A copy for independently checking the recorded torque commands. */
+  get ctrlRange() { return this.limits.slice() }
+
   protected servo(s: Pick<Sensors, 'q' | 'v'>, ctrl: Float64Array, target: Vector, kp: Vector = KP,
                   kd: Vector = KD, balance = 0, hipKp = 520, hipKd = 12, yawKp = 90, yawKd = 3.3) {
     for (let i = 0; i < JOINTS; i++) {
@@ -84,7 +88,7 @@ export class FlipController extends MotorBank {
   plan?: Extension
   readonly refs: ReturnType<typeof references>
 
-  constructor(limits: Float64Array, ground: Ground, compensate = true) {
+  constructor(limits: Float64Array, ground: Surface, compensate = true) {
     super(limits)
     this.refs = references(ground, compensate)
     // Use a stricter knee cap than the ±139 N·m permitted by this MJCF.

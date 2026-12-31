@@ -17,7 +17,7 @@ export class JointTrack {
   rate = 0
 
   read(rows: number[][], t: number, slope: number, stiffness: number, damping: number,
-       feed: number, settle = 0, hold = false) {
+       feed: number, settle = 0, hold = false, ankleDamping = 1) {
     const end = rows.at(-1)!
     let low = 0, high = rows.length - 1
     while (high - low > 1) {
@@ -40,7 +40,7 @@ export class JointTrack {
 
     for (let j = 0; j < n; ++j) {
       const k = this.kp[j] = GAIN[j] * stiffness * (1 - settle) + (KP[j] ?? 0) * settle
-      const d = this.kd[j] = DAMPING[j] * damping * (1 - settle) + (KD[j] ?? 0) * settle
+      const d = this.kd[j] = DAMPING[j] * damping * (j === 2 ? ankleDamping : 1) * (1 - settle) + (KD[j] ?? 0) * settle
       const v = a[v0 + 1 + j], vn = b[v0 + 1 + j]
       let q = a[2 + j] + dt * (v + 0.5 * f * (vn - v))
       let rate = v + f * (vn - v)

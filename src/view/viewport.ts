@@ -53,7 +53,7 @@ export class Viewport {
   private robot: Robot
   private path: ReturnType<typeof trajectory>
   private motion: Motion
-  private setFloor: ReturnType<typeof buildFloor>
+  private floor: ReturnType<typeof buildFloor>
   private lastTime = -1
   private canvas: HTMLCanvasElement
   rig: CameraRig
@@ -75,8 +75,8 @@ export class Viewport {
 
     this.rig = new CameraRig(canvas, motion, wake)
     lightStudio(this.scene, renderer)
-    this.setFloor = buildFloor(this.scene, this.rig.camera, this.robot)
-    this.setFloor(motion.ground)
+    this.floor = buildFloor(this.scene, this.rig.camera, this.robot)
+    this.floor.setMotion(motion)
     this.path = trajectory(motion)
     this.scene.add(this.robot.root, this.path.group)
     this.resize()
@@ -93,7 +93,7 @@ export class Viewport {
     this.scene.add(this.path.group)
     this.motion = motion
     this.rig.setMotion(motion)
-    this.setFloor(motion.ground)
+    this.floor.setMotion(motion)
     this.lastTime = -1
   }
 
@@ -131,6 +131,7 @@ export class Viewport {
       this.lastTime = ms
     }
     const moving = this.rig.update(ms, dt)
+    this.floor.render(this.renderer, ms)
     this.renderer.render(this.scene, this.rig.camera)
     return moving
   }

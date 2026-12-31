@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
+import { exerciseTerrain } from './terrain-ui.mjs'
 import { GROUNDS } from '../src/sim/ground.ts'
 
 // Test the production app in a private browser context. No profile or running
@@ -29,7 +30,7 @@ try {
   await page.waitForSelector('canvas.ready', {timeout: 45000})
   await ready()
   assert.equal(await el('title').innerText(), 'Heuristic Learning')
-  assert.deepEqual(await page.locator('#turns button').allTextContents(), ['360°','720°','1080°'])
+  assert.deepEqual(await page.locator('#turns button').allTextContents(), ['360°','720°','1080°','1440°'])
   assert.equal(await state('single', 'pressed'), 'true')
   const idle = () => el('dock').evaluate(e => e.inert && getComputedStyle(e).opacity === '0')
   const inside = async (id, w, h) => {
@@ -61,7 +62,9 @@ try {
   assert.equal(await idle(), true)
   await page.mouse.move(200, 260)
   assert.equal(await idle(), false)
-  assert.equal(await page.locator('progress,[role="progressbar"],input[type="range"]').count(), 0)
+  assert.equal(await page.locator('progress,[role="progressbar"],input[type="range"]:visible').count(), 0)
+  assert.equal(await page.locator('#dock input[type="range"]').count(), 0)
+  assert.equal(await page.locator('#terrain input[type="range"]').count(), 3)
   assert.equal(await el('panel').isVisible(), false)
   const initial = await snapshot()
   await key('End')
@@ -122,13 +125,22 @@ try {
   await click('help')
   assert.ok((await el('summary').textContent()).includes(GROUNDS[2].name))
   await click('dismiss')
-  for (const [width, height] of [[320,568], [390,780], [440,696], [576,423], [708,520], [800,520]]) {
+  await exerciseTerrain(page)
+  for (const [width, height] of [
+    [320,568], [356,700], [390,780], [421,690], [461,670], [513,423],
+    [576,423], [681,520], [708,520], [811,520], [800,520],
+  ]) {
     await page.setViewportSize({width, height})
     await page.mouse.move(140, 170)
     await render()
-    for (const id of ['dock','single','double','triple','play','ground','settings']) await inside(id, width, height)
+    for (const id of ['dock','single','double','triple','quad','play','ground','settings']) await inside(id, width, height)
+    if (width === 320 || width === 513 || width === 800) {
+      await key('g')
+      await inside('terrain', width, height)
+      await key('Escape')
+    }
   }
-  for (const [turns, id] of [[1,'single'], [2,'double'], [3,'triple']]) {
+  for (const [turns, id] of [[1,'single'], [2,'double'], [3,'triple'], [4,'quad']]) {
     if (turns > 1) { await key('d'); await ready() }
     assert.equal(await state(id, 'pressed'), 'true')
     for (const [i, g] of GROUNDS.entries()) {
@@ -157,6 +169,8 @@ try {
   await key('d')
   await ready()
   assert.equal(await state('single', 'pressed'), 'true')
+  assert.equal(await idle(), false)
+  await page.mouse.move(240, 296)
   for (const id of ['double', 'single', 'triple']) await click(id)
   await ready()
   assert.equal(await state('triple', 'pressed'), 'true')
@@ -182,12 +196,13 @@ try {
   await page.reload()
   await page.waitForSelector('canvas.ready', {timeout: 45000})
   assert.equal(await state('play', 'label'), '暂停')
+  await page.mouse.move(330, 285)
   await el('speed').selectOption('2')
   await page.waitForSelector('.outgoing', {state: 'attached', timeout: 20000})
   await page.waitForSelector('.outgoing', {state: 'detached'})
   assert.equal(await state('play', 'label'), '暂停')
   assert.deepEqual(errors, [])
-  console.log('Auto-hide, touch-size layouts, shortcuts, offline loading and all 24 motions OK')
+  console.log('Auto-hide, touch-size layouts, shortcuts, offline loading and all', 4 * GROUNDS.length, 'motions OK')
 } finally {
   await browser?.close()
   await server.close()

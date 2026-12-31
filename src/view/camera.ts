@@ -33,6 +33,7 @@ export class CameraRig {
   private goal = defaults()
   private track: Float32Array
   private wideTuck: boolean
+  private grade: number
   private target = new Vector3()
   private active = new Map<number, { x: number, y: number }>()
   private dragging = false
@@ -44,6 +45,7 @@ export class CameraRig {
   constructor(canvas: HTMLCanvasElement, motion: Motion, wake: () => void) {
     this.track = followTrack(motion)
     this.wideTuck = motion.turns > 1
+    this.grade = Math.tan(motion.ground.slope * RAD)
     this.wake = wake
     canvas.addEventListener('contextmenu', e => e.preventDefault())
     canvas.addEventListener('pointerdown', e => {
@@ -94,6 +96,7 @@ export class CameraRig {
   setMotion(motion: Motion) {
     this.track = followTrack(motion)
     this.wideTuck = motion.turns > 1
+    this.grade = Math.tan(motion.ground.slope * RAD)
   }
 
   setView(view: ViewName) {
@@ -135,10 +138,10 @@ export class CameraRig {
     const tilt = Math.sin(elevation), forward = Math.cos(elevation)
     const targetHeight = 0.646 + (0.30 + 1.02 * f) * f + y + 0.10 * narrow
     this.target.set(x * cz, targetHeight, this.track[2 * ms] - x * cx)
-    this.camera.position.set(
-      this.target.x + dist * forward * cx, Math.max(0.12, this.target.y + dist * tilt),
-      this.target.z + dist * forward * cz,
-    )
+    // Prevent low, uphill camera orbits from passing underneath the tiles.
+    const z = this.target.z + dist * forward * cz
+    const floor = this.grade * z
+    this.camera.position.set(this.target.x + dist * forward * cx, Math.max(floor + .12, this.target.y + dist * tilt), z)
     this.camera.lookAt(this.target)
     return moving
   }

@@ -30,7 +30,7 @@ export function impactProbe(i: number) {
     weight * scale * coordinate(i, PRIMES[j]))
 }
 
-function dot(x: number[], y: number[]) {
+export function dot(x: number[], y: number[]) {
   let product = 0
   for (let i = 0; i < x.length; i++) product += x[i] * y[i]
   return product
@@ -84,4 +84,66 @@ export function aim(residual: (offset: number[]) => number[] | undefined) {
     if (guard) x[10] = Math.max(.48, x[10])
   }
   return x
+}
+
+export interface Fit {
+  x: number[]
+  error: number[]
+  cost: number
+}
+
+/** A small trust-region step. A perturbation that loses contact or
+ * encounters a joint limit contributes no invented derivative. */
+export function improve(center: Fit, probe: (x: number[]) => Fit | undefined,
+                        scale: number[], step: number, ridge: number, trust: number, reverse = false) {
+  const {x, error} = center
+  const variables: number[] = [], jacobian: number[][] = []
+  for (let j = 0; j < x.length; j++) {
+    const h = scale[j] * step
+    const next = x.slice()
+    next[j] += h
+    const plus = reverse ? undefined : probe(next.slice())
+    next[j] -= 2 * h
+    const minus = plus ? undefined : probe(next)
+    if (!plus && !minus) continue
+    const a = (plus ?? center).error, b = (minus ?? center).error
+    jacobian.push(a.map((v, i) => (v - b[i]) / step))
+    variables.push(j)
+  }
+  if (!variables.length) return
+  const matrix = jacobian.map(a => jacobian.map(b => dot(a, b)))
+  const rhs = jacobian.map(a => -dot(a, error))
+  for (const damping of [ridge, ridge * 32]) {
+    const delta = solve(matrix.map((r, k) => r.map((v, i) => v + (i === k ? damping : 0))), rhs.slice())
+    const limit = Math.max(1, ...delta.map(v => Math.abs(v) / trust))
+    const change = x.map(() => 0)
+    variables.forEach((j, i) => { change[j] = scale[j] * delta[i] / limit })
+    for (const amount of [1, .58, .24]) {
+      const result = probe(x.map((v, i) => v + amount * change[i]))
+      if (result && result.cost < center.cost * .5) return
+    }
+  }
+}
+
+/** Reuse an opening Jacobian to test small shifts of the impact target.
+ * Only the fitted motor offsets leave this function. The caller must
+ * check each candidate from the same free-flight checkpoint. */
+export function projection(fit: Fit, sample: (x: number[]) => Fit | undefined, scale: number[]) {
+  const columns: number[][] = [], axes: number[] = []
+  const h = .019
+  for (let j = 0; j < scale.length; ++j) {
+    const x = fit.x.slice()
+    x[j] += h * scale[j]
+    const next = sample(x)
+    if (!next) continue
+    columns.push(next.error.map((q, i) => (q - fit.error[i]) / h))
+    axes.push(j)
+  }
+  return (error: number[]) => {
+    const matrix = columns.map((v, i) => columns.map((w, j) => dot(v, w) + (i === j ? .046 : 0)))
+    const step = solve(matrix, columns.map(v => -dot(v, error)))
+    const out = fit.x.slice()
+    axes.forEach((j, i) => { out[j] += scale[j] * step[i] })
+    return out
+  }
 }

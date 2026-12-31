@@ -14,10 +14,12 @@
         title="打开控制菜单 (M)" disabled>Heuristic Learning</button></h1>
       <nav id="dock" aria-label="空翻控制" hidden></nav>
       <section id="panel" aria-label="控制菜单" hidden></section>
+      <dialog id="terrain" aria-labelledby="terrainTitle"></dialog>
       <dialog id="guide" aria-labelledby="guide-title"></dialog>
     </main>
     <div id="loader" role="status">
       <span id="status">正在计算动作</span>
+      <button id="cancelSolve" type="button" hidden>取消</button>
       <button id="retry" type="button" hidden>重新加载</button>
     </div>
     <script type="module" src="/src/main.ts"></script>

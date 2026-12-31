@@ -1,5 +1,5 @@
 import { RAD } from './model.ts'
-import type { Ground } from './ground.ts'
+import type { Surface } from './ground.ts'
 
 // Symmetric motor references in degrees. The body has no position or orientation target.
 // Hip pitch, knee, ankle pitch, waist pitch, shoulder pitch, elbow, shoulder roll.
@@ -31,7 +31,7 @@ function align(target: Vector, slope: number) {
   return ref
 }
 
-export function stance(ground: Ground) {
+export function stance(ground: Surface) {
   return align(REST, ground.slope)
 }
 
@@ -56,7 +56,7 @@ const DOWN = [
 
 /** When compensation is disabled in the ablation tests, the feet still
  * align to the slope and the apex predictor and all PD loops keep running. */
-export function references(ground: Ground, compensate: boolean) {
+export function references(ground: Surface, compensate: boolean) {
   const {slope, friction} = ground
   const uphill = compensate ? Math.max(0, slope) / 5 : 0
   const gripLoss = Math.min(1, Math.max(0, (0.354 - friction) / 0.204))

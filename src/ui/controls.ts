@@ -6,6 +6,9 @@ import type { Viewport } from '../view/viewport.ts'
 import { setupDock } from './dock.ts'
 import { label } from './icons.ts'
 import { button, byId, layout } from './layout.ts'
+import { solve, cancelSolve } from '../sim/client.ts'
+import { compatible, custom, preset, type Selection } from './parameters.ts'
+import { terrainEditor } from './terrain.ts'
 import { GROUNDS } from '../sim/ground.ts'
 import { desktop, toggleFullscreen, windowControls } from './window.ts'
 
@@ -19,7 +22,7 @@ async function notices() {
     return `${name}\n\n${await load()}`
   }))
   byId('notices').textContent = [
-    'Heuristic Learning 1.1 · Unitree G1',
+    'Heuristic Learning 1.3 · Unitree G1',
     '模型来自宇树开源仓库 unitreerobotics/unitree_mujoco（BSD-3-Clause）。\n' +
     'https://github.com/unitreerobotics/unitree_mujoco/tree/1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d/unitree_robots/g1\n' +
     '使用 G1 29 自由度版本。已分离可视网格与碰撞模型，补充材质、传感器外观和关节细节。仿真控制器由本项目实现。',
@@ -39,7 +42,7 @@ function shortcut(e: KeyboardEvent) {
 }
 
 export function controls(canvas: HTMLCanvasElement, initial: Motion, viewport: Viewport,
-                         wake: () => void, solve: (index: number, turns: Turns) => Promise<Motion>) {
+                         wake: () => void) {
   layout(desktop)
   windowControls()
   const panel = byId('panel'), title = button('title')
@@ -50,7 +53,10 @@ export function controls(canvas: HTMLCanvasElement, initial: Motion, viewport: V
   const auto = !matchMedia('(prefers-reduced-motion: reduce)').matches
   let motion = initial
   let playing = auto, repeat = true, showPath = false
-  let cursor = 0, loopDelay = 0, currentGround = 0, selection = 0
+  let cursor = 0, loopDelay = 0, selection = 0
+  let current = preset(0), requested = current
+  let lastCustom: Selection | undefined
+  let rejected: {target: Selection, turns: Turns, message: string} | undefined
   let previous: number | undefined
   let pending = false, timer = 0, requestedTurns = motion.turns
   speed.value = '0.5'
@@ -109,35 +115,81 @@ export function controls(canvas: HTMLCanvasElement, initial: Motion, viewport: V
     if (repeat && cursor >= motion.duration) start(true)
   }
 
-  // Keep the current scene alive until the new physics run is complete.
-  // An older result can populate the cache but must not win a later selection.
-  const message = byId('loader')
+  // The selected ground is a draft until a complete physics run succeeds.
+  const message = byId('loader'), cancel = button('cancelSolve')
+  const customOption = ground.querySelector<HTMLOptionElement>('[value="custom"]')!
   function notify(text: string, ms = 0) {
     clearTimeout(timer)
+    cancel.hidden = true
     message.hidden = false
     byId('status').textContent = text
     if (ms > 0) timer = window.setTimeout(() => { message.hidden = true }, ms)
   }
-  function indicate(index: number, turns: Turns) {
+  function indicate(next: Selection, turns: Turns) {
+    requested = next
     requestedTurns = turns
-    ground.value = String(index)
+    customOption.hidden = !lastCustom && !custom(next)
+    ground.value = custom(next) ? 'custom' : String(next.base)
     button('single').setAttribute('aria-pressed', String(turns === 1))
     button('double').setAttribute('aria-pressed', String(turns === 2))
     button('triple').setAttribute('aria-pressed', String(turns === 3))
+    button('quad').setAttribute('aria-pressed', String(turns === 4))
   }
-  indicate(0, motion.turns)
-  async function change(index: number, turns = requestedTurns) {
+  indicate(current, motion.turns)
+  function stop() {
+    if (!pending) return
+    selection++
+    cancelSolve()
+    pending = false
+    previous = undefined
+    indicate(current, motion.turns)
+    notify('已取消，保留原场景', 1100)
+    wake()
+  }
+  cancel.onclick = stop
+
+  let resume = false
+  const editor = terrainEditor((choice, turns) => {
+    show()
+    if (resume && !document.hidden) start()
+    if (choice) void change(choice, turns)
+  })
+  function edit(next = requested, turns = requestedTurns, hint = '') {
+    if (editor.open || guide.open) return
+    stop()
+    clearTimeout(timer)
+    message.hidden = true
+    cancel.hidden = true
+    if (title.hidden) visible(true)
+    menu(false)
+    resume = playing
+    pause()
+    const source = compatible(next, turns)
+    editor.show(source ?? preset(next.base), turns, source ? hint : '当前参数超出此动作的范围。已载入基准值，应用后切换。')
+    show()
+  }
+  button('adjust').onclick = () => edit()
+
+  async function change(next: Selection, turns = requestedTurns) {
+    const target = compatible(next, turns)
+    if (!target) {
+      indicate(requested, requestedTurns)
+      edit(next, turns)
+      return
+    }
     const token = ++selection
-    indicate(index, turns)
+    indicate(target, turns)
     pending = true
-    const name = turns * 360 + '°  ·  ' + GROUNDS[index].name
+    const name = turns * 360 + '°  ·  ' + target.ground.name
     notify('正在计算  ' + name)
+    cancel.hidden = !custom(target)
     try {
-      const next = await solve(index, turns)
+      const result = await solve(target.ground, turns)
       if (token !== selection) return
-      if (next !== motion) viewport.setMotion(next)
-      motion = next
-      currentGround = index
+      if (result.frames !== motion.frames || result.ground.finish !== motion.ground.finish) viewport.setMotion(result)
+      motion = result
+      current = target
+      if (custom(target)) lastCustom = target
       cursor = loopDelay = 0
       previous = undefined
       if (!guide.open && !document.hidden && auto) playing = true
@@ -145,24 +197,48 @@ export function controls(canvas: HTMLCanvasElement, initial: Motion, viewport: V
       notify(name, 950)
     } catch (error) {
       if (token !== selection) return
-      console.error(error)
-      indicate(currentGround, motion.turns)
-      notify('未能完成动作，保留原场景', 2600)
+      pending = false
+      indicate(current, motion.turns)
+      if (custom(target)) {
+        const failure = error instanceof Error && error.message.startsWith('动作未完成')
+        const message = failure ? '未能稳定完成动作，仍保留原场景。可调整参数再试。' : '试算未完成，已保留原场景。'
+        if (guide.open) {
+          rejected = {target, turns, message}
+          notify(message, 2200)
+        } else edit(target, turns, message)
+      } else {
+        console.error(error)
+        notify('未能完成动作，保留原场景', 2600)
+      }
     } finally {
       if (token === selection) {
         pending = false
+        cancel.hidden = true
         if (guide.open) updateSummary()
+        // Long calculations can outlive the auto-hide delay. Briefly show
+        // the confirmed ground and rotation when the result arrives.
+        show()
         wake()
       }
     }
   }
-  ground.onchange = () => { ground.blur(); void change(Number(ground.value)) }
+  ground.onchange = () => {
+    ground.blur()
+    const value = ground.value
+    if (value === 'edit') {
+      indicate(requested, requestedTurns)
+      edit()
+    } else if (value === 'custom') {
+      if (lastCustom) void change(lastCustom)
+    } else void change(preset(Number(value)))
+  }
   const choose = (turns: Turns) => {
-    if (turns !== requestedTurns) void change(Number(ground.value), turns)
+    if (turns !== requestedTurns) void change(requested, turns)
   }
   button('single').onclick = () => choose(1)
   button('double').onclick = () => choose(2)
   button('triple').onclick = () => choose(3)
+  button('quad').onclick = () => choose(4)
 
   // A drag, pinch or menu dismissal never toggles playback.
   let tap: {id: number, x: number, y: number} | undefined
@@ -190,12 +266,14 @@ export function controls(canvas: HTMLCanvasElement, initial: Motion, viewport: V
     guide.scrollTop = 0
   }
   function updateSummary() {
+    const g = pending ? requested.ground : motion.ground
+    const settings = `${g.name} · 摩擦系数 ${g.friction} · 接触时间常数 ${g.responseMs} ms · 坡度 ${g.slope}°。`
     if (pending) {
-      byId('summary').textContent = '正在计算 ' + requestedTurns * 360 + '° · ' + GROUNDS[Number(ground.value)].name
+      byId('summary').textContent = `正在计算 ${requestedTurns * 360}° · ${settings}`
       return
     }
-    const g = motion.ground
-    byId('summary').textContent = `${motion.turns * 360}° 后空翻 · ${g.name} · 摩擦系数 ${g.friction} · 接触时间常数 ${g.responseMs} ms。腾空 ${motion.touchdown - motion.liftoff} ms，质心最高 ${motion.height.toFixed(3)} m。`
+    const warning = rejected ? rejected.message + ' ' : ''
+    byId('summary').textContent = `${warning}${motion.turns * 360}° 后空翻 · ${settings}腾空 ${motion.touchdown - motion.liftoff} ms，质心最高 ${motion.height.toFixed(3)} m。`
     if (motion.turns > 1) {
       const {pelvis, torso} = aerialRotation(motion)
       const crossings = turnCrossings(motion)
@@ -226,13 +304,24 @@ export function controls(canvas: HTMLCanvasElement, initial: Motion, viewport: V
   guide.oncancel = e => {
     if (!byId('notices').hidden) { e.preventDefault(); credits(false) }
   }
-  guide.onclose = () => { show(); if (continueAfterHelp && !document.hidden) start() }
+  guide.onclose = () => {
+    show()
+    if (continueAfterHelp && !document.hidden) start()
+    // A failed custom solve may finish while the help dialog is modal.
+    // Keep its draft and open the editor after the dialog has closed.
+    if (rejected) {
+      const {target, turns, message} = rejected
+      rejected = undefined
+      edit(target, turns, message)
+    }
+  }
 
   window.addEventListener('keydown', e => {
-    if (guide.open || e.altKey || e.ctrlKey || e.metaKey) return
+    if (guide.open || editor.open || e.altKey || e.ctrlKey || e.metaKey) return
     const code = shortcut(e)
     if (code === 'Escape') {
-      if (!panel.hidden) { menu(false); button('settings').focus() }
+      if (pending && !cancel.hidden) stop()
+      else if (!panel.hidden) { menu(false); button('settings').focus() }
       else if (title.hidden) visible(true)
       else void toggleFullscreen(true)
       e.preventDefault()
@@ -248,13 +337,14 @@ export function controls(canvas: HTMLCanvasElement, initial: Motion, viewport: V
     if (code.startsWith('Digit')) {
       const n = Number(code.slice(-1))
       if (n === 0) reset()
-      else if (n <= GROUNDS.length) void change(n - 1)
+      else if (n <= GROUNDS.length) void change(preset(n - 1))
       return
     }
     switch (code) {
       case 'Space': e.preventDefault(); toggle(); break
+      case 'KeyG': edit(); break
       case 'KeyM': toggleMenu(); break
-      case 'KeyD': choose(requestedTurns === 1 ? 2 : requestedTurns === 2 ? 3 : 1); break
+      case 'KeyD': choose(([2, 3, 4, 1] as const)[requestedTurns - 1]); break
       case 'KeyR': start(true); break
       case 'Home': e.preventDefault(); step(0); break
       case 'End': e.preventDefault(); step(motion.duration); break

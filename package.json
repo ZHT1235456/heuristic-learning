@@ -1,7 +1,7 @@
 {
   "name": "heuristic-learning",
   "private": true,
-  "version": "1.1.0",
+  "version": "1.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,10 +12,18 @@
     "package": "tauri build",
     "test": "node --test tests/*.test.mjs",
     "verify": "node tests/verify.mjs",
+    "verify:blind": "node tests/verify.mjs --blind",
+    "verify:inputs": "npm run build && node tests/inputs.mjs",
+    "verify:wet": "node tests/verify.mjs --wet",
+    "verify:sliders": "node tests/verify.mjs --sliders",
     "verify:flips": "node tests/verify.mjs --flips",
     "verify:local": "node tests/verify.mjs --local",
     "verify:mixed": "node tests/verify.mjs --mixed",
+    "verify:quad-local": "node tests/verify.mjs --local --quad",
+    "verify:quad-mixed": "node tests/verify.mjs --mixed --quad",
+    "prepare:inputs": "node tests/verify.mjs --local --prepare && node tests/verify.mjs --quad --local --prepare && node tests/verify.mjs --wet --prepare",
     "baseline:local": "node tests/verify.mjs --local --baseline",
+    "baseline:quad-local": "node tests/verify.mjs --local --quad --baseline",
     "baseline": "node tests/verify.mjs --baseline",
     "test:ui": "npm run build && node tests/interface.mjs"
   },
