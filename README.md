@@ -21,7 +21,7 @@
 
 **Heuristic Learning** 是一套面向宇树科技 **Unitree G1（29 自由度）** 人形机器人的高动态后空翻离线物理仿真系统。项目以 **MuJoCo 4.2.0 WebAssembly** 作为独立 Web Worker 刚体动力学求解器（1 kHz / RK4 积分），以 **Three.js 0.188** 提供高精度三维渲染，并基于 **Vite 8** 与 **Tauri 2** 封装为原生 Windows x64 桌面应用。全部刚体模型、物理引擎、渲染材质与字体均随软件本地打包，运行全程无需联网。
 
-本项目的核心控制思想源自 OpenAI 研究员 **翁家翌（Jiayi Weng）** 提出的 **启发式学习（Heuristic Learning, HL）** 范式（*Beating Neural Nets with Code*）。与传统依赖大规模 GPU 集群、复杂奖励工程及黑盒神经网络权重的深度强化学习（Deep RL）路线不同，本项目**全程不训练、不使用任何神经网络**：所有控制策略均以显式、可读、确定性的程序代码实现，直接融合经典刚体力学先验（比角动量守恒、抛体运动学）、多阶段有限状态机、孤立物理状态前向试算（Rollout）以及阻尼最小二乘（DLS）局部适配。控制器在仿真期间仅向宇树 G1 的 29 个关节执行器输出限幅力矩，骨盆的自由浮动平动、腾空时间与多周翻转完全由牛顿-欧拉动力学与地面接触约束自然涌现。
+本项目的核心控制思想源自 OpenAI 研究员 **翁家翌（Jiayi Weng）** 提出的 **启发式学习（Heuristic Learning, HL）** 范式（[*Beating Neural Nets with Code*](https://trinkle23897.github.io/beating-neural-nets/)、[*Learning Beyond Gradients*](https://trinkle23897.github.io/learning-beyond-gradients/)）。与传统依赖大规模 GPU 集群、复杂奖励工程及黑盒神经网络权重的深度强化学习（Deep RL）路线不同，本项目**全程不训练、不使用任何神经网络**：所有控制策略均以显式、可读、确定性的程序代码实现，直接融合经典刚体力学先验（比角动量守恒、抛体运动学）、多阶段有限状态机、孤立物理状态前向试算（Rollout）以及阻尼最小二乘（DLS）局部适配。控制器在仿真期间仅向宇树 G1 的 29 个关节执行器输出限幅力矩，骨盆的自由浮动平动、腾空时间与多周翻转完全由牛顿-欧拉动力学与地面接触约束自然涌现。
 
 ---
 

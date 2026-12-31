@@ -645,11 +645,12 @@ $1080^\circ$ 三周后空翻代表了宇树 G1 在现有 $\pm 139\,\text{N}\cdot
 本文系统阐述并工程实现了基于启发式学习（Heuristic Learning）的宇树 G1 人形机器人 $360^\circ$、$720^\circ$ 与 $1080^\circ$ 后空翻模拟系统。遵循 OpenAI 翁家翌倡导的“以显式代码替代黑盒神经网络”技术路线，我们将经典力学先验（比角动量守恒、抛体运动学）、分层有限状态机、孤立物理状态前向试算以及阻尼最小二乘局部适配有机融合，在零神经网络参数条件下实现了高动态特技动作的 100\% 确定性通过与跨地形泛化。该实践表明，在具备高精度物理仿真器与清晰诊断指标的工程场景中，大语言模型驱动的启发式代码演化不仅是深度强化学习的有力补充，更是一条兼具高可解释性、低算力门槛与零遗忘特性的具身智能新路径。
 
 \vspace{4pt}
-\begin{thebibliography}{3}
+\begin{thebibliography}{4}
 \small
-\bibitem{weng2026} Jiayi Weng. \textit{Beating Neural Nets with Code: Heuristic Learning Beyond Gradients}. OpenAI Research Blog / Technical Note, 2026.
-\bibitem{mujoco} E. Todorov, T. Erez, and Y. Tassa. MuJoCo: A physics engine for model-based control. In \textit{IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}, pp. 5026--5033, 2012.
-\bibitem{unitree} Unitree Robotics. \textit{Unitree G1 29-DoF MJCF Physical Model} (\texttt{unitree\_mujoco}). BSD-3-Clause License, GitHub Repository.
+\bibitem{weng2026code} Jiayi Weng. \textit{Beating Neural Nets with Code}. Technical Blog, Dec.~24, 2026. \url{https://trinkle23897.github.io/beating-neural-nets/}
+\bibitem{weng2026grad} Jiayi Weng. \textit{Learning Beyond Gradients}. Technical Blog, May~7, 2026. \url{https://trinkle23897.github.io/learning-beyond-gradients/}
+\bibitem{mujoco} E. Todorov, T. Erez, and Y. Tassa. MuJoCo: A physics engine for model-based control. In \textit{IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)}, pp. 5026--5033, 2012. \url{https://doi.org/10.1109/IROS.2012.6386109}
+\bibitem{unitree} Unitree Robotics. \textit{Unitree G1 29-DoF MJCF Physical Model} (\texttt{unitree\_mujoco}). BSD-3-Clause License. \url{https://github.com/unitreerobotics/unitree_mujoco/tree/1eb6642e3f3fdfb7fb13a9794fd6a2dd93ea0e7d/unitree_robots/g1}
 \end{thebibliography}
 
 \end{document}
